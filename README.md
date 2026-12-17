@@ -22,7 +22,8 @@
 │   ├── index.html                            全部文章
 │   ├── 854-notes-external-brain.html         《854篇笔记之后，聊聊我的"外脑"》
 │   ├── record-and-participate.html           《记录与参与》
-│   └── ai-and-teams.html                     《带AI之后，我重新理解了带团队》
+│   ├── ai-and-teams.html                     《带AI之后，我重新理解了带团队》
+│   └── pm-ai-builder.html                    《AI 时代，产品经理不必全能，但不能只会动嘴》
 ├── assets/
 │   ├── style.css                             全站样式
 │   ├── wechat-qr.png                         公众号二维码

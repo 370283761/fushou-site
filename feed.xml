@@ -5,8 +5,18 @@
     <link>https://370283761.github.io/fushou-site/</link>
     <description>一个产品经理的 AI 使用记录。记录自己使用 AI 的过程：搭过什么、踩过什么坑、哪些真的留下来了。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 18 Nov 2026 11:40:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 10:23:36 +0800</lastBuildDate>
     <atom:link href="https://370283761.github.io/fushou-site/feed.xml" rel="self" type="application/rss+xml"/>
+
+    <item>
+      <title>AI 时代，产品经理不必全能，但不能只会动嘴</title>
+      <link>https://370283761.github.io/fushou-site/articles/pm-ai-builder.html</link>
+      <guid isPermaLink="true">https://370283761.github.io/fushou-site/articles/pm-ai-builder.html</guid>
+      <pubDate>Thu, 10 Dec 2026 09:01:00 +0800</pubDate>
+      <author>俯首的芦苇</author>
+      <category>AI 时代的产品经理</category>
+      <description>产品经理正在做开发交付，这是一条转型路径，还是开发缺口被转嫁给 PM？产品经理不必成为每个岗位的替补，更重要的是站在问题和结果之间，定义标准、推动验证、修正方向并承担取舍。</description>
+    </item>
 
     <item>
       <title>带AI之后，我重新理解了带团队</title>
