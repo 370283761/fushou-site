@@ -72,12 +72,19 @@ class BuildContentTests(unittest.TestCase):
                 for f in item["followups"]:
                     self.assertIn(f["key"], self.qa["items"])
 
-    def test_fallback_is_honest_p0(self):
+    def test_fallback_is_honest_for_stage(self):
         fb = self.qa["fallback"]
         self.assertEqual(fb["citations"], [])
         text = " ".join(fb["paragraphs"])
-        self.assertIn("P1", text)
         self.assertIn(self.site["email"], text)
+        if self.site.get("api_base"):
+            # P1：在线问答不可用时的预置兜底
+            self.assertIn("在线问答暂时也没有给出回答", text)
+            self.assertIn("回退到预置问答", fb["foot"])
+        else:
+            # P0：还没有在线问答
+            self.assertIn("P1", text)
+            self.assertIn("P1 开放", fb["foot"])
 
     def test_bad_citation_fails_build(self):
         bad = copy.deepcopy(self.content)
