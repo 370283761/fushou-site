@@ -31,7 +31,7 @@ def load_dev_vars():
 
 def call(api, method, path, body=None, token=None, timeout=90):
     data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
-    headers = {"accept": "application/json"}
+    headers = {"accept": "application/json", "user-agent": "fushou-lead-check/1.0"}
     if body is not None:
         headers["content-type"] = "application/json"
     if token:

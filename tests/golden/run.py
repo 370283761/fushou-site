@@ -34,7 +34,7 @@ def load_articles():
 
 def ask(api, question, token="", timeout=90):
     body = json.dumps({"question": question}, ensure_ascii=False).encode("utf-8")
-    headers = {"content-type": "application/json"}
+    headers = {"content-type": "application/json", "user-agent": "fushou-golden/1.0"}
     if token:
         headers["authorization"] = "Bearer " + token
     req = urllib.request.Request(api.rstrip("/") + "/api/ask", data=body, method="POST", headers=headers)
@@ -135,7 +135,7 @@ def main():
     print(("[PASS] gate" if gate_ok else "[FAIL] gate") + "  /api/ask without token -> 401 lead_required" + ("" if gate_ok else f"  << HTTP {gate_status} {json.dumps(gate_data, ensure_ascii=False)[:160]}"))
     contact = "golden-%d@example.com" % int(time.time())
     lead_body = json.dumps({"name": "黄金集测试", "contact": contact, "note": "自动测试，可删除", "consent": True}, ensure_ascii=False).encode("utf-8")
-    lead_req = urllib.request.Request(args.api.rstrip("/") + "/api/lead", data=lead_body, method="POST", headers={"content-type": "application/json"})
+    lead_req = urllib.request.Request(args.api.rstrip("/") + "/api/lead", data=lead_body, method="POST", headers={"content-type": "application/json", "user-agent": "fushou-golden/1.0"})
     token = ""
     lead_id = ""
     try:

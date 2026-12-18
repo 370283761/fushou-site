@@ -12,7 +12,7 @@ import urllib.request
 
 def rpc(url, payload, timeout=90, token=None):
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    headers = {"content-type": "application/json", "accept": "application/json, text/event-stream"}
+    headers = {"content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "fushou-mcp-check/1.0"}
     if token:
         headers["authorization"] = "Bearer " + token
     req = urllib.request.Request(url, data=data, method="POST", headers=headers)
@@ -58,7 +58,7 @@ def main():
     lead_body = json.dumps({"name": "MCP 测试", "contact": "mcp-check-%d@example.com" % int(time.time()), "note": "自动测试，可删除", "consent": True}, ensure_ascii=False).encode("utf-8")
     lead_token = ""
     try:
-        req = urllib.request.Request(api_base + "/api/lead", data=lead_body, method="POST", headers={"content-type": "application/json"})
+        req = urllib.request.Request(api_base + "/api/lead", data=lead_body, method="POST", headers={"content-type": "application/json", "user-agent": "fushou-mcp-check/1.0"})
         with urllib.request.urlopen(req, timeout=30) as r:
             lead_token = (json.loads(r.read().decode("utf-8"))).get("token", "")
     except Exception as e:

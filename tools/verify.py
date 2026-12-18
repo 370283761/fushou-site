@@ -22,6 +22,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
@@ -527,9 +528,18 @@ def check_live(base_override: str | None = None, api_ip: str | None = None, api_
         return url
 
     def fetch(url: str) -> tuple[int, str, str]:
-        req = urllib.request.Request(url, headers={"User-Agent": "fushou-site-verify/1.0"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return r.status, r.headers.get("content-type", ""), r.read().decode("utf-8", "replace")
+        # GitHub Pages / 网络偶发 TLS 超时：最多试 3 次，避免一次抖动误报。
+        last = None
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "fushou-site-verify/1.0"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    return r.status, r.headers.get("content-type", ""), r.read().decode("utf-8", "replace")
+            except Exception as e:  # noqa: BLE001
+                last = e
+                if attempt < 2:
+                    time.sleep(1.0 + attempt)
+        raise last
 
     def ensure_md(url: str) -> None:
         try:

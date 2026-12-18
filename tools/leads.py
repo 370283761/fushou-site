@@ -57,7 +57,7 @@ def call(api, method, path, token, api_ip=None, api_socks=None):
             return int(code.strip() or "0"), (json.loads(body) if body.strip() else {})
         except Exception:
             return int(code.strip() or "0"), {"raw": body[:300]}
-    headers = {"accept": "application/json", "authorization": "Bearer " + token}
+    headers = {"accept": "application/json", "authorization": "Bearer " + token, "user-agent": "fushou-leads-cli/1.0"}
     req = urllib.request.Request(url, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
