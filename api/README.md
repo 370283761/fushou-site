@@ -2,9 +2,11 @@
 
 「俯首的芦苇」的在线问答 / 检索 / MCP 后端，跑在 **Cloudflare Workers**，用 **KV** 存留资、限流计数、缓存与问题日志。静态页面仍托管在 GitHub Pages。
 
-**当前状态：已上线。** Worker：`https://fushou-site-api.fushou.workers.dev`（2026-12-18 部署）；站点 `content/site.toml` 的 `api_base` 已指向它。页面在 `api_base` 为空时保持 P0 静态行为；本地用 `FUSHOU_API_BASE` 指向 `http://127.0.0.1:8788` 运行 P1。
+**当前状态：已上线。** 对外入口：`https://fushou-site-api.pages.dev`（Cloudflare Pages 透明代理，国内可直连）；Worker 源站：`https://fushou-site-api.fushou.workers.dev`（2026-12-18 部署）。站点 `content/site.toml` 的 `api_base` 指向 Pages 入口。页面在 `api_base` 为空时保持 P0 静态行为；本地用 `FUSHOU_API_BASE` 指向 `http://127.0.0.1:8788` 运行 P1。
 
-> 部署记录：KV namespace `FUSHOU_KV` id `68c46dc7b0764104a81e589d89ca4916`；Worker 名 `fushou-site-api`；workers.dev 子域 `fushou`；Secret 已通过 `wrangler secret put` 设置。
+> 部署记录：KV namespace `FUSHOU_KV` id `68c46dc7b0764104a81e589d89ca4916`；Worker 名 `fushou-site-api`；workers.dev 子域 `fushou`；Secret 已通过 `wrangler secret put` 设置；Pages 项目 `fushou-site-api`（`pages-proxy/_worker.js` 透明转发到 Worker）。
+>
+> **为什么有 Pages 入口**：2026-12-18 实测本机（及部分国内网络）`*.workers.dev` 被 DNS 污染/直连重置，而 `*.pages.dev` 解析正常、可直连。Pages Function 只做透明代理；鉴权、留资、限流、CORS、预算、日志仍全部在 Worker 执行。自定义域名仍是更长期的方案。
 
 ## 接口
 
@@ -86,7 +88,8 @@ python3 tools/leads.py list                 # 看留资（自动读 .dev.vars �
    npx wrangler secret put ADMIN_TOKEN
    ```
 4. **部署**：`npx wrangler deploy`，记下 `https://fushou-site-api.<你的子域>.workers.dev`。
-5. **回填站点**：把该 URL 写到 `content/site.toml` 的 `api_base`，然后：
+4b. **（国内可直连入口）部署 Pages 透明代理**：`npx wrangler pages deploy pages-proxy --project-name fushou-site-api --branch main`；入口为 `https://fushou-site-api.pages.dev`。若改了 Worker 域名，要同步改 `pages-proxy/_worker.js` 顶部的 `WORKER_ORIGIN` 并重新部署 Pages。
+5. **回填站点**：把对外 URL（推荐 Pages 入口；只部署 Worker 时用 workers.dev）写到 `content/site.toml` 的 `api_base`，然后：
    ```bash
    python3 tools/build.py
    python3 tools/verify.py
@@ -95,11 +98,12 @@ python3 tools/leads.py list                 # 看留资（自动读 .dev.vars �
 6. **线上验收**：
    ```bash
    python3 tools/verify.py --live
-   python3 tests/golden/run.py --api https://fushou-site-api.<...>.workers.dev
-   python3 tests/mcp/check.py --mcp https://fushou-site-api.<...>.workers.dev/mcp
-   ADMIN_TOKEN=... python3 tools/leads.py list --api https://fushou-site-api.<...>.workers.dev
+   python3 tests/golden/run.py --api https://fushou-site-api.pages.dev
+   python3 tests/mcp/check.py --mcp https://fushou-site-api.pages.dev/mcp
+   python3 tools/leads.py list --api https://fushou-site-api.pages.dev
    ```
    CORS 已允许 `ALLOWED_ORIGINS=https://370283761.github.io`；Worker 从 `SITE_ORIGIN=https://370283761.github.io/fushou-site` 读取语料（缓存 5 分钟）。
+   本地如果 `workers.dev` 被 DNS 污染、而 `pages.dev` 可直连：验收用 Pages 入口即可；`api_base` 实际指向 Pages。注意 `tests/golden/run.py`、`tests/mcp/check.py` 默认 `--api` 是本地 8788，线上要显式传 `--api`/`--mcp`（Python 在本机可能走系统代理；可用 `no_proxy` 或 `curl` 冒烟）。
 
 ## 配置一览（`wrangler.toml`）
 
@@ -122,8 +126,16 @@ python3 tools/leads.py list                 # 看留资（自动读 .dev.vars �
 
 把 `https://<worker>/mcp` 作为 MCP HTTP 地址；无状态，不需要 session。`initialize` → `tools/list` → `tools/call`。`ask_site` 需要先 `POST /api/lead` 拿 token，然后所有 MCP 请求带 `Authorization: Bearer <token>`；`search_site` / `get_article` / `get_profile` / `get_updates` / `get_citation` 无需 token。
 
+## 国内访问 / 自定义域名
+
+- **当前方案**：`api_base = https://fushou-site-api.pages.dev`。`api/pages-proxy/_worker.js` 是 Pages Advanced Mode Worker，把请求原样转给 `https://fushou-site-api.fushou.workers.dev`；请求头（含 `Origin`、`Authorization`）与响应头（含 CORS）都透传。`*.pages.dev` 在本机可直连，`*.workers.dev` 不行。
+- 部署 Pages：`cd api && npx wrangler pages deploy pages-proxy --project-name fushou-site-api --branch main`。
+- **长期方案**：如果以后有自定义域名（如 `ask.example.com`），接入 Cloudflare DNS 后给 Worker 加 Custom Domain（`wrangler.toml` 的 `routes = [{ pattern = "ask.example.com", custom_domain = true }]` 或 Dashboard → Workers → Settings → Domains & Routes），然后把 `api_base` 改成自定义域名并重建站点；Pages 入口可继续保留或下线。当前 Cloudflare 账号下没有 zone，所以暂时只能用 pages.dev。
+- 验证 Pages 入口健康：`curl https://fushou-site-api.pages.dev/api/health`；`tools/leads.py list --api https://fushou-site-api.pages.dev`。
+
 ## 文件
 
+- `pages-proxy/_worker.js` Pages 透明代理（对外入口）
 - `src/index.js` 路由、CORS、管理接口
 - `src/ask.js` 问答主流程（限流、缓存、DeepSeek、引用、日志）
 - `src/leads.js` 留资校验收取/列表/删除；`src/auth.js` token 签名

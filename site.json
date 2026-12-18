@@ -190,8 +190,8 @@
         "/api/ask",
         "/mcp:ask_site"
       ],
-      "endpoint": "https://fushou-site-api.fushou.workers.dev/api/lead",
-      "me": "https://fushou-site-api.fushou.workers.dev/api/lead/me",
+      "endpoint": "https://fushou-site-api.pages.dev/api/lead",
+      "me": "https://fushou-site-api.pages.dev/api/lead/me",
       "fields": [
         "name",
         "contact",
@@ -202,11 +202,11 @@
       "privacy": "https://370283761.github.io/fushou-site/about.html#privacy"
     },
     "api": {
-      "base": "https://fushou-site-api.fushou.workers.dev",
-      "ask": "https://fushou-site-api.fushou.workers.dev/api/ask",
-      "search": "https://fushou-site-api.fushou.workers.dev/api/search",
-      "health": "https://fushou-site-api.fushou.workers.dev/api/health"
+      "base": "https://fushou-site-api.pages.dev",
+      "ask": "https://fushou-site-api.pages.dev/api/ask",
+      "search": "https://fushou-site-api.pages.dev/api/search",
+      "health": "https://fushou-site-api.pages.dev/api/health"
     },
-    "mcp": "https://fushou-site-api.fushou.workers.dev/mcp"
+    "mcp": "https://fushou-site-api.pages.dev/mcp"
   }
 }

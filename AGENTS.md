@@ -7,7 +7,7 @@
 - 站点仓库是 **public**。这里的一切（`content/`、`tests/`、`api/`、`docs/`）都可能被公开访问；不要把外脑私密笔记、**访客留资/问题原文**、API Key、`SESSION_SECRET`、`ADMIN_TOKEN`、`.dev.vars`、未发表草稿写进仓库。
 - **生成物不要手改**：`index.html`、`about.html`、`articles/*.html|md|json`、`topics/*.html`、`agent/index.html`、`site.json`、`agent.json`、`qa.json`、`changelog.json`、`llms.txt`、`llms-full.txt`、`skill.md`、`sitemap.xml`、`feed.xml` 都由 `tools/build.py` 生成。
 - 改内容改 `content/`，改版式改 `templates/` 或 `assets/`，然后重跑构建与校验。
-- 当前是 **P1 已上线（2026-12-18）**：Worker `https://fushou-site-api.fushou.workers.dev`；`content/site.toml` 的 `api_base` 指向它。`api_base` 置空时构建 P0；本地用 `FUSHOU_API_BASE` 指向本地 Worker 运行 P1。P1 有 `/api/ask`、`/api/search`、`/mcp`、留资门槛、限流/预算/日志；没有自动巡检、自动发布、Cron（P2）。
+- 当前是 **P1 已上线（2026-12-18）**：Worker `https://fushou-site-api.fushou.workers.dev`；对外入口 `https://fushou-site-api.pages.dev`（Pages 透明代理，`api/pages-proxy/_worker.js`）；`content/site.toml` 的 `api_base` 指向 Pages 入口。`api_base` 置空时构建 P0；本地用 `FUSHOU_API_BASE` 指向本地 Worker 运行 P1。P1 有 `/api/ask`、`/api/search`、`/mcp`、留资门槛、限流/预算/日志；没有自动巡检、自动发布、Cron（P2）。
 - **留资门槛**：只有真实模型问答（网页 `/api/ask`、MCP 的 `ask_site`）需要 Bearer token；token 来自 `POST /api/lead`。文章、预置问答、`/api/search`、MCP 只读工具不需要。没有 token / token 失效时服务端必须返回 401 `lead_required`，前端显示留资表单。
 - **诚实标注**：P1 页面可以写「Agent 在线 / 在线问答」，但 API 异常时必须降级并显示「预置问答（降级）」；不要写「值守中」「自动巡检」「自动发布」等未实现能力。P0 页面不要出现「Agent 在线」。
 - 发布到 `main`（会触发 GitHub Pages 发布）、部署 Worker、对外回复必须由作者确认。
@@ -162,7 +162,7 @@ P1 在 `api_base` 非空时生成：`/api/health`、`/api/lead`、`/api/lead/me`
 - 线上 404：确认 `.nojekyll` 存在、文件名大小写正确、刚推送后等 1–2 分钟；再跑 `verify.py --live`。
 - 机器版 `.md` 被当成 HTML：确认 `.nojekyll` 生效；若仍不行，检查 Pages 设置或改用 `.txt` 镜像（需同步更新 `site.json` 等）。
 - 需要改 AI 边界/引用政策：改 `content/site.toml` 的 `[ai]` 与相关模板，不要只改某一个生成文件。
-- `workers.dev` 线上验收在本机可能因 DNS 污染/系统代理失败：用 `no_proxy=370283761.github.io,*.github.io python3 tools/verify.py --live --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897`（真实 IP 可能变化，用 DoH 查），作者留资用 `python3 tools/leads.py list --api https://fushou-site-api.fushou.workers.dev --api-ip ... --api-socks ...`；不要据此判定 Worker 挂了。
+- 线上验收：`no_proxy=370283761.github.io,*.github.io,fushou-site-api.pages.dev python3 tools/verify.py --live`；作者留资：`python3 tools/leads.py list --api https://fushou-site-api.pages.dev`。`workers.dev` 源站在本机仍可能 DNS 污染/直连失败，这是已知网络问题，不代表 Worker 挂了；Pages 代理 `pages-proxy/_worker.js` 只做透明转发，鉴权/留资/限流/CORS/预算仍在 Worker。
 - 页面能开但问答一直「留资后提问」：检查 `api/health` 的 `lead_required`、`/api/lead` 是否 200、`.dev.vars` 的 `SESSION_SECRET` 是否已设置、浏览器是否拦截了 8788；本地 8788/8123 两个服务都要在。
 - 留资后 `401 lead_required`：token 过期、留资被作者删除，或 Worker 重启后 `SESSION_SECRET` 变了；重填即可。
 - 作者看不到留资：确认请求带 `Authorization: Bearer <ADMIN_TOKEN>`、`ADMIN_TOKEN` 在 Worker 侧与本地 `api/.dev.vars` 一致；本地用 `python3 tools/leads.py list`。

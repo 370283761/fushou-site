@@ -5,8 +5,9 @@
 当前为 **P1 · 在线问答 + 留资门槛（2026-12-18 已上线）**：内容以 TOML + Markdown 为单源，由 `tools/build.py` 生成页面、机器文件与引用数据；「问这个站」在 P0 的 **4 组预置问答**之上接入 DeepSeek 真实问答，并使用 **留资门槛**（先留称呼与联系方式，才能在线聊天）。
 
 线上地址：**https://370283761.github.io/fushou-site/**  
-在线问答 Worker：**https://fushou-site-api.fushou.workers.dev**（Cloudflare Workers + KV；`api/` 目录）  
-MCP 入口：`https://fushou-site-api.fushou.workers.dev/mcp`（`ask_site` 需要留资 token，其余工具只读公开）
+在线问答入口：**https://fushou-site-api.pages.dev**（Cloudflare Pages 透明代理 → Worker；`pages.dev` 国内可直连）  
+Worker 源站：`https://fushou-site-api.fushou.workers.dev`（Cloudflare Workers + KV；`api/` 目录）  
+MCP 入口：`https://fushou-site-api.pages.dev/mcp`（`ask_site` 需要留资 token，其余工具只读公开）
 
 ## 为什么这样搭
 
@@ -160,18 +161,17 @@ python3 tools/leads.py list       # 作者查看留资（本地自动读 api/.de
 
 `--live` 会从线上 sitemap 拉全部 URL，并核验机器文件 200、JSON 可解析、`.md` 不是作为 HTML 返回等；P1 还会请求 `site.json` 里的 `ai.api.health`。
 
-本机网络注意（2026-12-18 实测）：`workers.dev` 直连/DNS 在本机可能被污染或重置，且 Python `urllib` 会读取 macOS 系统代理导致 github.io 走代理失败。线上验收可用：
+本机网络注意（2026-12-18 实测）：`workers.dev` 在本机 DNS 被污染/直连被重置，所以线上入口改走 **`fushou-site-api.pages.dev`**（Pages 透明代理，直连可用）；`workers.dev` 仅作为 Worker 源站。Python `urllib` 会读取 macOS 系统代理；本机验收可加 `no_proxy` 绕过代理：
 
 ```bash
-no_proxy='370283761.github.io,github.io,*.github.io' NO_PROXY='370283761.github.io,github.io,*.github.io' \
-  python3 tools/verify.py --live --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897
-# 真实 IP 可能变化；用 DoH（本机可用 https://doh.pub/dns-query?name=fushou-site-api.fushou.workers.dev&type=A）查，或绑定自定义域名后去掉这两个参数。
+no_proxy='370283761.github.io,github.io,*.github.io,fushou-site-api.pages.dev' NO_PROXY='370283761.github.io,github.io,*.github.io,fushou-site-api.pages.dev' \
+  python3 tools/verify.py --live
 ```
 
-作者查看线上留资（IP 可能变；`--api-ip/--api-socks` 用法同上）：
+作者查看线上留资（入口已用 pages.dev，直接可访问）：
 
 ```bash
-python3 tools/leads.py list --api https://fushou-site-api.fushou.workers.dev --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897
+python3 tools/leads.py list --api https://fushou-site-api.pages.dev
 ```
 
 ## 部署
@@ -182,14 +182,15 @@ python3 tools/leads.py list --api https://fushou-site-api.fushou.workers.dev --a
 
 ### P1 在线问答 + 留资（2026-12-18 已上线）
 
-Worker 已部署：`https://fushou-site-api.fushou.workers.dev`；KV namespace `FUSHOU_KV`（id `68c46dc7b0764104a81e589d89ca4916`）；`content/site.toml` 的 `api_base` 已指向它。详细步骤、Secret、KV、验收命令见 [`api/README.md`](api/README.md)。部署要点（留作以后重部署参考）：
+Worker 已部署：`https://fushou-site-api.fushou.workers.dev`；Pages 透明代理：`https://fushou-site-api.pages.dev`（`api/pages-proxy/_worker.js`，也是 `api_base` 当前指向的入口）；KV namespace `FUSHOU_KV`（id `68c46dc7b0764104a81e589d89ca4916`）。详细步骤、Secret、KV、验收命令见 [`api/README.md`](api/README.md)。部署要点（留作以后重部署参考）：
 
 1. `cd api && npx wrangler login`；
 2. `npx wrangler kv namespace create FUSHOU_KV`，把 id 填进 `api/wrangler.toml`；
 3. `wrangler secret put DEEPSEEK_API_KEY`、`SESSION_SECRET`、`ADMIN_TOKEN`；
 4. `npx wrangler deploy` 得到 Worker URL；
 5. 把 URL 写到 `content/site.toml` 的 `api_base`，`python3 tools/build.py`、`python3 tools/verify.py`，提交并推送 `main`；
-6. 跑 `python3 tools/verify.py --live`、黄金集、MCP 检查与 `tools/leads.py list`。
+6. 跑 `python3 tools/verify.py --live`、黄金集、MCP 检查与 `tools/leads.py list`；
+7. 国内可直连的 Pages 透明代理：`cd api && npx wrangler pages deploy pages-proxy --project-name fushou-site-api --branch main`（`pages-proxy/_worker.js` 转发到 Worker），再把 `api_base` 指到 `https://fushou-site-api.pages.dev`。
 
 - 推送后跑 `python3 tools/verify.py --live` 复核。
 - 仓库根目录的 `.nojekyll` 用于避免 Jekyll 处理 `.md` 与点文件，**不要删**。
@@ -220,7 +221,7 @@ python3 set-domain.py                        # 查看当前 base_url
 - 站内 AI 只读公开文章；不读外脑私密内容，不替作者表态，不代表作者承诺。
 - 封面：`record-and-participate` 与 `854-notes-external-brain` 为排版封面；原有 `cover-pm-ai-builder.jpg`、`cover-ai-teams.jpg` 保留。
 - 开发限制：当前本机 `node`/`npx` 可能指向 Electron 包装器，Wrangler 需用真实 Node 运行（`/Users/depp/.nvm/versions/node/v24.12.0/bin/node`）；`wrangler` 的 XDG 目录与 `.dev.vars` 不要提交。
-- 网络提示：`*.workers.dev` 在部分国内网络存在 DNS 污染/连接重置；本机浏览器（Chrome）可访问，命令行验证可用 `curl --socks5 127.0.0.1:7897 --resolve fushou-site-api.fushou.workers.dev:443:<真实IP>`，`verify.py --live --api-ip <真实IP>`。若要让国内访客稳定访问，建议后续给 Worker 绑一个自定义域名（需要你拥有域名并接入 Cloudflare DNS）。
+- 网络提示：`*.workers.dev` 在部分国内网络存在 DNS 污染/连接重置，因此线上 `api_base` 指向 **`https://fushou-site-api.pages.dev`**（Pages 透明代理，`api/pages-proxy/_worker.js`，国内可直连；由它转发到 Worker 源站）。若以后有自定义域名，可直接把 `api_base` 指到自定义域名并加上 Worker 自定义域；`pages.dev` 可继续保留或下线。
 
 ## 内容与版权
 

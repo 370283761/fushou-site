@@ -1,8 +1,9 @@
 # 站点级配置：所有页面的绝对 URL、导航、关于、边界与预置文案从「base_url」派生。
 base_url = "https://370283761.github.io/fushou-site"
-# 在线问答 Worker 地址（P1）。留空 = 纯静态 P0；部署 Worker 后填 https://<name>.<subdomain>.workers.dev
+# 在线问答入口（P1）。留空 = 纯静态 P0。
+# 现指向 Cloudflare Pages 透明代理（pages.dev 在国内可直连）；它转发到 Worker：https://fushou-site-api.fushou.workers.dev
 # 本地开发可临时用环境变量覆盖：FUSHOU_API_BASE=http://127.0.0.1:8788 python3 tools/build.py
-api_base = "https://fushou-site-api.fushou.workers.dev"
+api_base = "https://fushou-site-api.pages.dev"
 name = "俯首的芦苇"
 title = "俯首的芦苇"
 tagline = "一个产品经理的 AI 使用记录"

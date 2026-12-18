@@ -13,12 +13,12 @@
     "changelog": "https://370283761.github.io/fushou-site/changelog.json",
     "sitemap": "https://370283761.github.io/fushou-site/sitemap.xml",
     "feed": "https://370283761.github.io/fushou-site/feed.xml",
-    "lead": "https://fushou-site-api.fushou.workers.dev/api/lead",
-    "lead_me": "https://fushou-site-api.fushou.workers.dev/api/lead/me",
-    "ask": "https://fushou-site-api.fushou.workers.dev/api/ask",
-    "search": "https://fushou-site-api.fushou.workers.dev/api/search",
-    "health": "https://fushou-site-api.fushou.workers.dev/api/health",
-    "mcp": "https://fushou-site-api.fushou.workers.dev/mcp"
+    "lead": "https://fushou-site-api.pages.dev/api/lead",
+    "lead_me": "https://fushou-site-api.pages.dev/api/lead/me",
+    "ask": "https://fushou-site-api.pages.dev/api/ask",
+    "search": "https://fushou-site-api.pages.dev/api/search",
+    "health": "https://fushou-site-api.pages.dev/api/health",
+    "mcp": "https://fushou-site-api.pages.dev/mcp"
   },
   "articles": [
     {
@@ -61,12 +61,12 @@
   "not_available": [],
   "updated": "2026-12-18",
   "api": {
-    "ask": "https://fushou-site-api.fushou.workers.dev/api/ask",
-    "search": "https://fushou-site-api.fushou.workers.dev/api/search",
-    "health": "https://fushou-site-api.fushou.workers.dev/api/health"
+    "ask": "https://fushou-site-api.pages.dev/api/ask",
+    "search": "https://fushou-site-api.pages.dev/api/search",
+    "health": "https://fushou-site-api.pages.dev/api/health"
   },
   "mcp": {
-    "url": "https://fushou-site-api.fushou.workers.dev/mcp",
+    "url": "https://fushou-site-api.pages.dev/mcp",
     "transport": "streamable-http",
     "tools": [
       "search_site",
@@ -83,8 +83,8 @@
       "/api/ask",
       "/mcp:ask_site"
     ],
-    "endpoint": "https://fushou-site-api.fushou.workers.dev/api/lead",
-    "me": "https://fushou-site-api.fushou.workers.dev/api/lead/me",
+    "endpoint": "https://fushou-site-api.pages.dev/api/lead",
+    "me": "https://fushou-site-api.pages.dev/api/lead/me",
     "fields": [
       "name",
       "contact",

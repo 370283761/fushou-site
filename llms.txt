@@ -15,10 +15,10 @@
 
 ## 在线问答与 MCP
 
-- `POST https://fushou-site-api.fushou.workers.dev/api/lead`：留资，JSON `{"name":"…","contact":"邮箱或微信","note":"选填","consent":true}`，返回 `token`（90 天）与 `lead_id`。
-- `POST https://fushou-site-api.fushou.workers.dev/api/ask`：需要 `Authorization: Bearer <token>`；请求体 `{"question":"…"}`（可选 `article` slug），返回 `answer`、`citations`（真实文章块与原文链接）、`followups`。
-- `GET https://fushou-site-api.fushou.workers.dev/api/lead/me`：校验 token；`GET https://fushou-site-api.fushou.workers.dev/api/search?q=…`：站内关键词检索；`GET https://fushou-site-api.fushou.workers.dev/api/health`：健康检查（均无需留资）。
-- `POST https://fushou-site-api.fushou.workers.dev/mcp`：MCP 工具入口；`ask_site` 需要 Bearer token，其余工具公开。工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site。
+- `POST https://fushou-site-api.pages.dev/api/lead`：留资，JSON `{"name":"…","contact":"邮箱或微信","note":"选填","consent":true}`，返回 `token`（90 天）与 `lead_id`。
+- `POST https://fushou-site-api.pages.dev/api/ask`：需要 `Authorization: Bearer <token>`；请求体 `{"question":"…"}`（可选 `article` slug），返回 `answer`、`citations`（真实文章块与原文链接）、`followups`。
+- `GET https://fushou-site-api.pages.dev/api/lead/me`：校验 token；`GET https://fushou-site-api.pages.dev/api/search?q=…`：站内关键词检索；`GET https://fushou-site-api.pages.dev/api/health`：健康检查（均无需留资）。
+- `POST https://fushou-site-api.pages.dev/mcp`：MCP 工具入口；`ask_site` 需要 Bearer token，其余工具公开。工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site。
 - 没有公开写过的内容，会明确说没有写过；不要替作者表态或承诺。留资说明：https://370283761.github.io/fushou-site/about.html#privacy
 
 ## 文章

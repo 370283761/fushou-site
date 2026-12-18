@@ -7,9 +7,9 @@
   python3 tools/leads.py list
   python3 tools/leads.py delete <lead_id>
 
-  # 线上（不要把 token 写进仓库；用环境变量）
-  ADMIN_TOKEN=... python3 tools/leads.py list --api https://fushou-site-api.xxx.workers.dev
-  # 若本机 workers.dev DNS 被污染（可用 Chrome 打开则通常不是）：
+  # 线上（不要把 token 写进仓库；用环境变量；入口用 pages.dev，国内可直连）
+  ADMIN_TOKEN=... python3 tools/leads.py list --api https://fushou-site-api.pages.dev
+  # 若直连 workers.dev 源站（本机可能 DNS 污染）：
   python3 tools/leads.py list --api https://fushou-site-api.fushou.workers.dev --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897
 
   python3 tools/leads.py list --json
