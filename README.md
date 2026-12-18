@@ -160,6 +160,20 @@ python3 tools/leads.py list       # 作者查看留资（本地自动读 api/.de
 
 `--live` 会从线上 sitemap 拉全部 URL，并核验机器文件 200、JSON 可解析、`.md` 不是作为 HTML 返回等；P1 还会请求 `site.json` 里的 `ai.api.health`。
 
+本机网络注意（2026-12-18 实测）：`workers.dev` 直连/DNS 在本机可能被污染或重置，且 Python `urllib` 会读取 macOS 系统代理导致 github.io 走代理失败。线上验收可用：
+
+```bash
+no_proxy='370283761.github.io,github.io,*.github.io' NO_PROXY='370283761.github.io,github.io,*.github.io' \
+  python3 tools/verify.py --live --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897
+# 真实 IP 可能变化；用 DoH（本机可用 https://doh.pub/dns-query?name=fushou-site-api.fushou.workers.dev&type=A）查，或绑定自定义域名后去掉这两个参数。
+```
+
+作者查看线上留资（IP 可能变；`--api-ip/--api-socks` 用法同上）：
+
+```bash
+python3 tools/leads.py list --api https://fushou-site-api.fushou.workers.dev --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897
+```
+
 ## 部署
 
 ### P0 静态站

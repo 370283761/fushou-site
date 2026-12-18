@@ -9,12 +9,15 @@
 
   # 线上（不要把 token 写进仓库；用环境变量）
   ADMIN_TOKEN=... python3 tools/leads.py list --api https://fushou-site-api.xxx.workers.dev
+  # 若本机 workers.dev DNS 被污染（可用 Chrome 打开则通常不是）：
+  python3 tools/leads.py list --api https://fushou-site-api.fushou.workers.dev --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897
 
   python3 tools/leads.py list --json
 """
 import argparse
 import json
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -36,9 +39,26 @@ def dev_vars():
     return out
 
 
-def call(api, method, path, token):
+def call(api, method, path, token, api_ip=None, api_socks=None):
+    url = api.rstrip("/") + path
+    if api_ip:
+        # workers.dev 在本机 DNS 被污染时：走 curl + 真实 IP；可选本地 SOCKS。
+        u = urllib.parse.urlsplit(url)
+        cmd = ["curl", "-sS", "-m", "30"]
+        if api_socks:
+            cmd += ["--socks5", api_socks]
+        cmd += ["--resolve", "%s:443:%s" % (u.hostname, api_ip), "-X", method, "-w", "\n%{http_code}",
+                "-H", "accept: application/json", "-H", "authorization: Bearer " + token, url]
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
+        if p.returncode != 0:
+            return 0, {"error": {"message": (p.stderr or "curl failed").strip().splitlines()[-1][:200]}}
+        body, _, code = p.stdout.rpartition("\n")
+        try:
+            return int(code.strip() or "0"), (json.loads(body) if body.strip() else {})
+        except Exception:
+            return int(code.strip() or "0"), {"raw": body[:300]}
     headers = {"accept": "application/json", "authorization": "Bearer " + token}
-    req = urllib.request.Request(api.rstrip("/") + path, method=method, headers=headers)
+    req = urllib.request.Request(url, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             raw = r.read().decode("utf-8", "replace")
@@ -52,14 +72,17 @@ def call(api, method, path, token):
 
 
 def main():
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--api", default="http://127.0.0.1:8788")
+    common.add_argument("--token", default=os.environ.get("ADMIN_TOKEN", ""))
+    common.add_argument("--api-ip", default="", help="线上 Worker 的真实 IP（workers.dev DNS 被污染时，用 curl --resolve）")
+    common.add_argument("--api-socks", default="", help="本地 SOCKS host:port（配合 --api-ip）")
     ap = argparse.ArgumentParser(description="查看/删除「俯首的芦苇」在线问答的留资（作者用）")
-    ap.add_argument("--api", default="http://127.0.0.1:8788")
-    ap.add_argument("--token", default=os.environ.get("ADMIN_TOKEN", ""))
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p_list = sub.add_parser("list", help="列出留资")
+    p_list = sub.add_parser("list", parents=[common], help="列出留资")
     p_list.add_argument("--limit", type=int, default=100)
     p_list.add_argument("--json", action="store_true", help="输出 JSON")
-    p_del = sub.add_parser("delete", help="按 id 删除留资（立即令 token 失效）")
+    p_del = sub.add_parser("delete", parents=[common], help="按 id 删除留资（立即令 token 失效）")
     p_del.add_argument("id")
     args = ap.parse_args()
     token = args.token or dev_vars().get("ADMIN_TOKEN", "")
@@ -68,7 +91,7 @@ def main():
         return 2
 
     if args.cmd == "list":
-        status, data = call(args.api, "GET", "/api/admin/leads?limit=%d" % args.limit, token)
+        status, data = call(args.api, "GET", "/api/admin/leads?limit=%d" % args.limit, token, args.api_ip, args.api_socks)
         if status != 200:
             print("请求失败 HTTP %s：%s" % (status, data.get("error") or data), file=sys.stderr)
             return 1
@@ -91,7 +114,7 @@ def main():
         return 0
 
     if args.cmd == "delete":
-        status, data = call(args.api, "DELETE", "/api/admin/leads/" + urllib.parse.quote(args.id, safe=""), token)
+        status, data = call(args.api, "DELETE", "/api/admin/leads/" + urllib.parse.quote(args.id, safe=""), token, args.api_ip, args.api_socks)
         if status != 200:
             print("删除失败 HTTP %s：%s" % (status, data.get("error") or data), file=sys.stderr)
             return 1

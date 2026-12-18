@@ -162,7 +162,7 @@ P1 在 `api_base` 非空时生成：`/api/health`、`/api/lead`、`/api/lead/me`
 - 线上 404：确认 `.nojekyll` 存在、文件名大小写正确、刚推送后等 1–2 分钟；再跑 `verify.py --live`。
 - 机器版 `.md` 被当成 HTML：确认 `.nojekyll` 生效；若仍不行，检查 Pages 设置或改用 `.txt` 镜像（需同步更新 `site.json` 等）。
 - 需要改 AI 边界/引用政策：改 `content/site.toml` 的 `[ai]` 与相关模板，不要只改某一个生成文件。
-- `workers.dev` 线上验收在本机可能因 DNS 污染失败：用 `python3 tools/verify.py --live --api-ip 104.21.63.193`（真实 IP 可能变化，用 DoH 查），或用 Chrome 打开线上页做浏览器验收；不要据此判定 Worker 挂了。
+- `workers.dev` 线上验收在本机可能因 DNS 污染/系统代理失败：用 `no_proxy=370283761.github.io,*.github.io python3 tools/verify.py --live --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897`（真实 IP 可能变化，用 DoH 查），作者留资用 `python3 tools/leads.py list --api https://fushou-site-api.fushou.workers.dev --api-ip ... --api-socks ...`；不要据此判定 Worker 挂了。
 - 页面能开但问答一直「留资后提问」：检查 `api/health` 的 `lead_required`、`/api/lead` 是否 200、`.dev.vars` 的 `SESSION_SECRET` 是否已设置、浏览器是否拦截了 8788；本地 8788/8123 两个服务都要在。
 - 留资后 `401 lead_required`：token 过期、留资被作者删除，或 Worker 重启后 `SESSION_SECRET` 变了；重填即可。
 - 作者看不到留资：确认请求带 `Authorization: Bearer <ADMIN_TOKEN>`、`ADMIN_TOKEN` 在 Worker 侧与本地 `api/.dev.vars` 一致；本地用 `python3 tools/leads.py list`。

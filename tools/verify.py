@@ -7,6 +7,7 @@
     python3 tools/verify.py --live          # 校验线上（按 content/site.toml 的 base_url）
     python3 tools/verify.py --live --base-url http://127.0.0.1:8123
     python3 tools/verify.py --live --api-ip 104.21.63.193   # workers.dev 被 DNS 污染时，指定 Worker 的真实 IP
+    python3 tools/verify.py --live --api-ip 104.21.63.193 --api-socks 127.0.0.1:7897  # 同时走本地 SOCKS 代理
 
 返回码：0 = 全部通过；1 = 有错误。
 """
@@ -19,6 +20,7 @@ import json
 import re
 import socket
 import ssl
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -485,7 +487,21 @@ class _ResolvedHTTPSConnection(http.client.HTTPSConnection):
         self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
 
 
-def fetch_via_ip(url: str, ip: str, timeout: int = 20):
+def fetch_via_ip(url: str, ip: str, socks: str | None = None, timeout: int = 20):
+    """用真实 IP 访问 Worker；本机直连 Cloudflare IP 被阻断时可用本地 SOCKS（走 curl）。"""
+    if socks:
+        u = urlsplit(url)
+        cmd = [
+            "curl", "-sS", "-m", str(timeout), "--socks5", socks,
+            "--resolve", "%s:443:%s" % (u.hostname, ip),
+            "-w", "\n%{http_code}\t%{content_type}", url,
+        ]
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 15)
+        if p.returncode != 0:
+            raise RuntimeError((p.stderr or "curl failed").strip().splitlines()[-1][:200])
+        body, meta = p.stdout.rsplit("\n", 1)
+        code_s, _, ctype = meta.partition("\t")
+        return int(code_s), ctype, body
     u = urlsplit(url)
     path = u.path + ("?" + u.query if u.query else "")
     ctx = ssl.create_default_context()
@@ -499,7 +515,7 @@ def fetch_via_ip(url: str, ip: str, timeout: int = 20):
         conn.close()
 
 
-def check_live(base_override: str | None = None, api_ip: str | None = None) -> None:
+def check_live(base_override: str | None = None, api_ip: str | None = None, api_socks: str | None = None) -> None:
     site = json.loads(read("site.json"))
     site_base = site["canonical"].rstrip("/")
     base = (base_override or site_base).rstrip("/")
@@ -575,7 +591,7 @@ def check_live(base_override: str | None = None, api_ip: str | None = None) -> N
     if api.get("health"):
         try:
             if api_ip:
-                code, ctype, body = fetch_via_ip(api["health"], api_ip)
+                code, ctype, body = fetch_via_ip(api["health"], api_ip, api_socks)
             else:
                 code, ctype, body = fetch(api["health"])
             if code != 200:
@@ -595,6 +611,7 @@ def main() -> int:
     ap.add_argument("--live", action="store_true", help="校验线上地址")
     ap.add_argument("--base-url", default=None, help="覆盖线上校验的 base（例如 http://127.0.0.1:8123）")
     ap.add_argument("--api-ip", default=None, help="Worker 的真实 IP（workers.dev DNS 被污染时用于 /api/health 校验）")
+    ap.add_argument("--api-socks", default=None, help="本地 SOCKS 代理 host:port（配合 --api-ip；本机直连 Cloudflare 被阻断时用）")
     args = ap.parse_args()
 
     if not args.live or args.base_url:
@@ -610,7 +627,7 @@ def main() -> int:
                     err(f"machine 校验异常: {e}")
             check_llms_sitemap_feed()
     if args.live or args.base_url:
-        check_live(args.base_url, args.api_ip)
+        check_live(args.base_url, args.api_ip, args.api_socks)
 
     for w in WARNS:
         print("WARN:", w)
