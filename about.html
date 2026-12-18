@@ -19,6 +19,7 @@
 <meta name="twitter:title" content="关于｜俯首的芦苇">
 <meta name="twitter:description" content="关于俯首的芦苇：产品经理，十几年经验，待过零售、SaaS、广告。记录自己使用 AI 的过程。">
 <meta name="twitter:image" content="https://370283761.github.io/fushou-site/assets/img/og-site.jpg">
+<meta name="fushou-api-base" content="https://fushou-site-api.fushou.workers.dev">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="俯首的芦苇" href="https://370283761.github.io/fushou-site/feed.xml">
@@ -114,7 +115,7 @@
 
     <section class="about-section">
       <h2>这个站</h2>
-      <p>纯静态站点，正文直出，不依赖 JavaScript；托管在 GitHub Pages。文章正文、引用格式与机器入口都整理成了可被 AI 读取的格式。</p>
+      <p>静态页面托管在 GitHub Pages，正文直出，不依赖 JavaScript 也能读全文；在线问答通过 Cloudflare Worker 调用 DeepSeek，首次提问需先留资。</p>
       <ul class="agent-links-inline">
         <li><a href="llms.txt">llms.txt</a> · 给 AI 的站内导览</li>
         <li><a href="agent/index.html">给 AI 的说明</a> · 边界、机器入口与引用方式</li>
@@ -124,7 +125,12 @@
       </ul>
     </section>
 
-
+<section class="about-section" id="privacy">
+      <h2>留资与隐私说明</h2>
+      <p>在线问答（包括 MCP 的 ask_site）需要先留下称呼和联系方式。下面说明收集什么、用来做什么、保存多久，以及你如何要求删除。</p>
+      <ul><li>收集什么：称呼、联系方式（邮箱或微信）、选填的「想聊什么 / 你的身份」、同意时间。不保存原始 IP、设备信息或浏览记录；限流只用 IP 哈希做计数。</li><li>用来做什么：作者回复你的问题、与你后续交流。不会公开展示，不会用于模型训练，不会提供给第三方。</li><li>问答时：你的问题文本会发送给 DeepSeek 用于生成回答；称呼和联系方式不会发送给 DeepSeek。页面与接口托管在 Cloudflare。</li><li>保存多久：留资保存 90 天，到期自动删除；问答日志（问题文本、是否命中引用与费用估算）保存 30 天。</li><li>不留资也可以：阅读文章与 4 组预置问答都不需要留资；只有在线 AI 问答需要。</li><li>你的选择：想更正或删除留资，发邮件到 370283761@qq.com；作者可在后台删除留资记录，删除后对应的 token 立即失效。</li></ul>
+      <p class="about-boundary">更新：2026-12-18。留资是自愿的；不留资也可以阅读全部文章与预置问答。</p>
+    </section>
   </div>
 </div>
 
@@ -138,7 +144,7 @@
         <a href="articles/index.html">文章</a>
         <a href="index.html#topics">主题</a>
         <a href="index.html#ai">给 AI</a>
-
+<a href="about.html#privacy">隐私</a>
         <a href="feed.xml">RSS</a>
         <a href="https://github.com/370283761/fushou-site">GitHub</a>
         <a href="mailto:370283761@qq.com">邮箱</a>

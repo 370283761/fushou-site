@@ -2,10 +2,11 @@
 
 一个产品经理的 AI 使用记录。静态页面没有前端框架、没有运行时、没有 CDN；正文直接写在 HTML 里，不用 JavaScript 也能读全文。
 
-当前仓库在 **P1 · 在线问答（本地开发完成，待部署到 Cloudflare）**：内容以 TOML + Markdown 为单源，由 `tools/build.py` 生成页面、机器文件与引用数据；「问这个站」在 P0 的 **4 组预置问答**之上接入 DeepSeek 真实问答，并使用 **留资门槛**（先留称呼与联系方式，才能在线聊天）。线上 `main` 目前仍是 P0，P1 部署后更新本段。
+当前为 **P1 · 在线问答 + 留资门槛（2026-12-18 已上线）**：内容以 TOML + Markdown 为单源，由 `tools/build.py` 生成页面、机器文件与引用数据；「问这个站」在 P0 的 **4 组预置问答**之上接入 DeepSeek 真实问答，并使用 **留资门槛**（先留称呼与联系方式，才能在线聊天）。
 
-线上地址：**https://370283761.github.io/fushou-site/**（P0）  
-P1 后端目录：`api/`（Cloudflare Worker；本地见下）
+线上地址：**https://370283761.github.io/fushou-site/**  
+在线问答 Worker：**https://fushou-site-api.fushou.workers.dev**（Cloudflare Workers + KV；`api/` 目录）  
+MCP 入口：`https://fushou-site-api.fushou.workers.dev/mcp`（`ask_site` 需要留资 token，其余工具只读公开）
 
 ## 为什么这样搭
 
@@ -165,9 +166,9 @@ python3 tools/leads.py list       # 作者查看留资（本地自动读 api/.de
 
 托管在 **GitHub Pages**，源为 `main` 分支根目录。改完内容 → 构建 → 校验 → 提交并推送 `main`，约 1 分钟自动发布。
 
-### P1 在线问答 + 留资（待执行）
+### P1 在线问答 + 留资（2026-12-18 已上线）
 
-部署 Worker 与 KV，并在 `content/site.toml` 填入 `api_base`；详细步骤、Secret、KV、验收命令见 [`api/README.md`](api/README.md)。要点：
+Worker 已部署：`https://fushou-site-api.fushou.workers.dev`；KV namespace `FUSHOU_KV`（id `68c46dc7b0764104a81e589d89ca4916`）；`content/site.toml` 的 `api_base` 已指向它。详细步骤、Secret、KV、验收命令见 [`api/README.md`](api/README.md)。部署要点（留作以后重部署参考）：
 
 1. `cd api && npx wrangler login`；
 2. `npx wrangler kv namespace create FUSHOU_KV`，把 id 填进 `api/wrangler.toml`；
@@ -191,9 +192,9 @@ python3 set-domain.py                        # 查看当前 base_url
 
 脚本会同步 `robots.txt` 的 Sitemap 行并重跑构建；不要手改生成物。
 
-## 当前边界（P1 本地开发版）
+## 当前边界（P1 已上线）
 
-- **线上 main 仍是 P0**；本分支的 P1 代码（Worker + 留资门槛 + 前端）已在本地跑通，待 Cloudflare 部署后才会改变线上行为。
+- **P1 已上线（2026-12-18）**：Worker 在 `https://fushou-site-api.fushou.workers.dev`，静态站点 `api_base` 已指向它；`api_base` 置空重新构建可回到 P0。
 - P1 中：
   - 文章、预置问答、`/api/search`、MCP 只读工具：公开，不需要留资；
   - 真实模型问答（`/api/ask`、MCP `ask_site`）：必须先留资（称呼 + 邮箱/微信 + 同意），无 token 返回 401 `lead_required`；
@@ -205,6 +206,7 @@ python3 set-domain.py                        # 查看当前 base_url
 - 站内 AI 只读公开文章；不读外脑私密内容，不替作者表态，不代表作者承诺。
 - 封面：`record-and-participate` 与 `854-notes-external-brain` 为排版封面；原有 `cover-pm-ai-builder.jpg`、`cover-ai-teams.jpg` 保留。
 - 开发限制：当前本机 `node`/`npx` 可能指向 Electron 包装器，Wrangler 需用真实 Node 运行（`/Users/depp/.nvm/versions/node/v24.12.0/bin/node`）；`wrangler` 的 XDG 目录与 `.dev.vars` 不要提交。
+- 网络提示：`*.workers.dev` 在部分国内网络存在 DNS 污染/连接重置；本机浏览器（Chrome）可访问，命令行验证可用 `curl --socks5 127.0.0.1:7897 --resolve fushou-site-api.fushou.workers.dev:443:<真实IP>`，`verify.py --live --api-ip <真实IP>`。若要让国内访客稳定访问，建议后续给 Worker 绑一个自定义域名（需要你拥有域名并接入 Cloudflare DNS）。
 
 ## 内容与版权
 

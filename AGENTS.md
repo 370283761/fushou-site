@@ -7,7 +7,7 @@
 - 站点仓库是 **public**。这里的一切（`content/`、`tests/`、`api/`、`docs/`）都可能被公开访问；不要把外脑私密笔记、**访客留资/问题原文**、API Key、`SESSION_SECRET`、`ADMIN_TOKEN`、`.dev.vars`、未发表草稿写进仓库。
 - **生成物不要手改**：`index.html`、`about.html`、`articles/*.html|md|json`、`topics/*.html`、`agent/index.html`、`site.json`、`agent.json`、`qa.json`、`changelog.json`、`llms.txt`、`llms-full.txt`、`skill.md`、`sitemap.xml`、`feed.xml` 都由 `tools/build.py` 生成。
 - 改内容改 `content/`，改版式改 `templates/` 或 `assets/`，然后重跑构建与校验。
-- 当前仓库是 **P1 本地开发版（待 Cloudflare 部署）**：`api_base` 为空时构建 P0；本地用 `FUSHOU_API_BASE` 指向 Worker 运行 P1。P1 有 `/api/ask`、`/api/search`、`/mcp`、留资门槛、限流/预算/日志；没有自动巡检、自动发布、Cron（P2）。
+- 当前是 **P1 已上线（2026-12-18）**：Worker `https://fushou-site-api.fushou.workers.dev`；`content/site.toml` 的 `api_base` 指向它。`api_base` 置空时构建 P0；本地用 `FUSHOU_API_BASE` 指向本地 Worker 运行 P1。P1 有 `/api/ask`、`/api/search`、`/mcp`、留资门槛、限流/预算/日志；没有自动巡检、自动发布、Cron（P2）。
 - **留资门槛**：只有真实模型问答（网页 `/api/ask`、MCP 的 `ask_site`）需要 Bearer token；token 来自 `POST /api/lead`。文章、预置问答、`/api/search`、MCP 只读工具不需要。没有 token / token 失效时服务端必须返回 401 `lead_required`，前端显示留资表单。
 - **诚实标注**：P1 页面可以写「Agent 在线 / 在线问答」，但 API 异常时必须降级并显示「预置问答（降级）」；不要写「值守中」「自动巡检」「自动发布」等未实现能力。P0 页面不要出现「Agent 在线」。
 - 发布到 `main`（会触发 GitHub Pages 发布）、部署 Worker、对外回复必须由作者确认。
@@ -151,7 +151,7 @@ P1 在 `api_base` 非空时生成：`/api/health`、`/api/lead`、`/api/lead/me`
 ## 发布与回滚
 
 - 默认流程：改内容/模板 → 构建 + 单测 + 校验 → 本地预览/截图 → 提交 → 作者确认 → 合并到 `main` → Pages 自动发布 → `verify.py --live`。
-- P1 上线：先按 `api/README.md` 部署 Worker/KV/Secret，再填 `content/site.toml` 的 `api_base`、构建、校验、提交、推送；然后跑 `verify.py --live`、黄金集、MCP 检查与 `tools/leads.py list`。**未部署 Worker 前不要把 `api_base` 改成线上地址或推送 P1 页面。**
+- P1 上线（已完成，2026-12-18）：Worker/KV/Secret 已按 `api/README.md` 部署；`api_base` 已指向 Worker；线上验收用 `verify.py --live --api-ip <真实IP>`（workers.dev 在本机 DNS 被污染）、黄金集、MCP 检查与 `tools/leads.py list`。以后重部署同样先 Worker 后站点；**未部署 Worker 前不要把 `api_base` 改成线上地址。**
 - 回滚：`git revert <commit>` 后推送；或恢复 `main` 到上一版本（`tests/fixtures/legacy-articles.json` 可帮助核对正文）。
 - 不要直接 `push --force` 到 `main`；不要删除历史文章页面除非确认所有内部链接与引用都已更新。
 
@@ -162,6 +162,7 @@ P1 在 `api_base` 非空时生成：`/api/health`、`/api/lead`、`/api/lead/me`
 - 线上 404：确认 `.nojekyll` 存在、文件名大小写正确、刚推送后等 1–2 分钟；再跑 `verify.py --live`。
 - 机器版 `.md` 被当成 HTML：确认 `.nojekyll` 生效；若仍不行，检查 Pages 设置或改用 `.txt` 镜像（需同步更新 `site.json` 等）。
 - 需要改 AI 边界/引用政策：改 `content/site.toml` 的 `[ai]` 与相关模板，不要只改某一个生成文件。
+- `workers.dev` 线上验收在本机可能因 DNS 污染失败：用 `python3 tools/verify.py --live --api-ip 104.21.63.193`（真实 IP 可能变化，用 DoH 查），或用 Chrome 打开线上页做浏览器验收；不要据此判定 Worker 挂了。
 - 页面能开但问答一直「留资后提问」：检查 `api/health` 的 `lead_required`、`/api/lead` 是否 200、`.dev.vars` 的 `SESSION_SECRET` 是否已设置、浏览器是否拦截了 8788；本地 8788/8123 两个服务都要在。
 - 留资后 `401 lead_required`：token 过期、留资被作者删除，或 Worker 重启后 `SESSION_SECRET` 变了；重填即可。
 - 作者看不到留资：确认请求带 `Authorization: Bearer <ADMIN_TOKEN>`、`ADMIN_TOKEN` 在 Worker 侧与本地 `api/.dev.vars` 一致；本地用 `python3 tools/leads.py list`。

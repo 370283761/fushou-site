@@ -2,7 +2,7 @@
 base_url = "https://370283761.github.io/fushou-site"
 # 在线问答 Worker 地址（P1）。留空 = 纯静态 P0；部署 Worker 后填 https://<name>.<subdomain>.workers.dev
 # 本地开发可临时用环境变量覆盖：FUSHOU_API_BASE=http://127.0.0.1:8788 python3 tools/build.py
-api_base = ""
+api_base = "https://fushou-site-api.fushou.workers.dev"
 name = "俯首的芦苇"
 title = "俯首的芦苇"
 tagline = "一个产品经理的 AI 使用记录"

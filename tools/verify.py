@@ -6,6 +6,7 @@
     python3 tools/verify.py                 # 校验本地生成物
     python3 tools/verify.py --live          # 校验线上（按 content/site.toml 的 base_url）
     python3 tools/verify.py --live --base-url http://127.0.0.1:8123
+    python3 tools/verify.py --live --api-ip 104.21.63.193   # workers.dev 被 DNS 污染时，指定 Worker 的真实 IP
 
 返回码：0 = 全部通过；1 = 有错误。
 """
@@ -13,11 +14,15 @@ from __future__ import annotations
 
 import argparse
 import html
+import http.client
 import json
 import re
+import socket
+import ssl
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -468,7 +473,33 @@ def check_llms_sitemap_feed() -> None:
             err(f"index.html: 缺少机器入口 {needle}")
 
 
-def check_live(base_override: str | None = None) -> None:
+class _ResolvedHTTPSConnection(http.client.HTTPSConnection):
+    """连指定 IP，但 TLS SNI / Host 仍用域名（用于 workers.dev 被 DNS 污染时）。"""
+
+    def __init__(self, host: str, ip: str, **kwargs):
+        super().__init__(host, **kwargs)
+        self._ip = ip
+
+    def connect(self):
+        sock = socket.create_connection((self._ip, self.port or 443), self.timeout)
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+
+
+def fetch_via_ip(url: str, ip: str, timeout: int = 20):
+    u = urlsplit(url)
+    path = u.path + ("?" + u.query if u.query else "")
+    ctx = ssl.create_default_context()
+    conn = _ResolvedHTTPSConnection(u.hostname, ip, timeout=timeout, context=ctx)
+    try:
+        conn.request("GET", path, headers={"Host": u.hostname, "User-Agent": "fushou-site-verify/1.0"})
+        r = conn.getresponse()
+        body = r.read().decode("utf-8", "replace")
+        return r.status, r.getheader("content-type", ""), body
+    finally:
+        conn.close()
+
+
+def check_live(base_override: str | None = None, api_ip: str | None = None) -> None:
     site = json.loads(read("site.json"))
     site_base = site["canonical"].rstrip("/")
     base = (base_override or site_base).rstrip("/")
@@ -543,7 +574,10 @@ def check_live(base_override: str | None = None) -> None:
     api = (site.get("ai") or {}).get("api") or {}
     if api.get("health"):
         try:
-            code, ctype, body = fetch(api["health"])
+            if api_ip:
+                code, ctype, body = fetch_via_ip(api["health"], api_ip)
+            else:
+                code, ctype, body = fetch(api["health"])
             if code != 200:
                 err(f"线上 API health 状态 {code}: {api['health']}")
             else:
@@ -560,6 +594,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="校验线上地址")
     ap.add_argument("--base-url", default=None, help="覆盖线上校验的 base（例如 http://127.0.0.1:8123）")
+    ap.add_argument("--api-ip", default=None, help="Worker 的真实 IP（workers.dev DNS 被污染时用于 /api/health 校验）")
     args = ap.parse_args()
 
     if not args.live or args.base_url:
@@ -575,7 +610,7 @@ def main() -> int:
                     err(f"machine 校验异常: {e}")
             check_llms_sitemap_feed()
     if args.live or args.base_url:
-        check_live(args.base_url)
+        check_live(args.base_url, args.api_ip)
 
     for w in WARNS:
         print("WARN:", w)

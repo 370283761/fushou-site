@@ -2,7 +2,9 @@
 
 「俯首的芦苇」的在线问答 / 检索 / MCP 后端，跑在 **Cloudflare Workers**，用 **KV** 存留资、限流计数、缓存与问题日志。静态页面仍托管在 GitHub Pages。
 
-**当前状态：本地开发完成，尚未部署到 Cloudflare。** 页面在 `api_base` 为空时保持 P0 静态行为；本地用 `FUSHOU_API_BASE` 指向 `http://127.0.0.1:8788` 运行 P1。
+**当前状态：已上线。** Worker：`https://fushou-site-api.fushou.workers.dev`（2026-12-18 部署）；站点 `content/site.toml` 的 `api_base` 已指向它。页面在 `api_base` 为空时保持 P0 静态行为；本地用 `FUSHOU_API_BASE` 指向 `http://127.0.0.1:8788` 运行 P1。
+
+> 部署记录：KV namespace `FUSHOU_KV` id `68c46dc7b0764104a81e589d89ca4916`；Worker 名 `fushou-site-api`；workers.dev 子域 `fushou`；Secret 已通过 `wrangler secret put` 设置。
 
 ## 接口
 

@@ -2,8 +2,8 @@
   "name": "俯首的芦苇",
   "description": "俯首的芦苇，产品经理，十几年经验，待过零售、SaaS、广告。这里记录自己使用 AI 的过程：搭过什么、踩过什么坑、哪些真的留下来了。",
   "canonical": "https://370283761.github.io/fushou-site/",
-  "stage": "P0",
-  "stage_note": "静态站点：可读、可引用；在线问答与 MCP 尚未上线。",
+  "stage": "P1",
+  "stage_note": "在线站点：可读、可引用；在线问答（需先留资）与 MCP 已上线。",
   "read_first": "https://370283761.github.io/fushou-site/agent/",
   "entries": {
     "llms": "https://370283761.github.io/fushou-site/llms.txt",
@@ -12,7 +12,13 @@
     "qa": "https://370283761.github.io/fushou-site/qa.json",
     "changelog": "https://370283761.github.io/fushou-site/changelog.json",
     "sitemap": "https://370283761.github.io/fushou-site/sitemap.xml",
-    "feed": "https://370283761.github.io/fushou-site/feed.xml"
+    "feed": "https://370283761.github.io/fushou-site/feed.xml",
+    "lead": "https://fushou-site-api.fushou.workers.dev/api/lead",
+    "lead_me": "https://fushou-site-api.fushou.workers.dev/api/lead/me",
+    "ask": "https://fushou-site-api.fushou.workers.dev/api/ask",
+    "search": "https://fushou-site-api.fushou.workers.dev/api/search",
+    "health": "https://fushou-site-api.fushou.workers.dev/api/health",
+    "mcp": "https://fushou-site-api.fushou.workers.dev/mcp"
   },
   "articles": [
     {
@@ -52,9 +58,40 @@
   ],
   "citation": "俯首的芦苇.《文章标题》. 日期. 原文链接",
   "citation_url": "https://370283761.github.io/fushou-site/agent/#citation",
-  "not_available": [
-    "/api/ask",
-    "/mcp"
-  ],
-  "updated": "2026-12-18"
+  "not_available": [],
+  "updated": "2026-12-18",
+  "api": {
+    "ask": "https://fushou-site-api.fushou.workers.dev/api/ask",
+    "search": "https://fushou-site-api.fushou.workers.dev/api/search",
+    "health": "https://fushou-site-api.fushou.workers.dev/api/health"
+  },
+  "mcp": {
+    "url": "https://fushou-site-api.fushou.workers.dev/mcp",
+    "transport": "streamable-http",
+    "tools": [
+      "search_site",
+      "get_article",
+      "get_profile",
+      "get_updates",
+      "get_citation",
+      "ask_site"
+    ],
+    "ask_site_requires_lead_token": true
+  },
+  "lead": {
+    "required_for": [
+      "/api/ask",
+      "/mcp:ask_site"
+    ],
+    "endpoint": "https://fushou-site-api.fushou.workers.dev/api/lead",
+    "me": "https://fushou-site-api.fushou.workers.dev/api/lead/me",
+    "fields": [
+      "name",
+      "contact",
+      "note (optional)",
+      "consent"
+    ],
+    "ttl_days": 90,
+    "privacy": "https://370283761.github.io/fushou-site/about.html#privacy"
+  }
 }

@@ -1,19 +1,20 @@
 # 俯首的芦苇 · 在线问答 Worker（P1）
 # 本地开发：在 api/ 目录执行 `npx wrangler dev --port 8788`（.dev.vars 提供本地 Key / SITE_ORIGIN）
-# 部署前：把 KV namespace 的 id 替换为真实 ID；用 `wrangler secret put DEEPSEEK_API_KEY` 设置 Key。
+# 已部署：Worker https://fushou-site-api.fushou.workers.dev；KV id 为真实值；Secret 由 wrangler secret put 管理。
 name = "fushou-site-api"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+preview_urls = false
 
 [observability]
 enabled = true
 
 [[kv_namespaces]]
 binding = "KV"
-# 部署前替换为 `wrangler kv namespace create FUSHOU_KV` 返回的真实 id
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
-preview_id = "REPLACE_WITH_KV_NAMESPACE_ID"
+# 由 `wrangler kv namespace create FUSHOU_KV` 创建（2026-12-18）
+id = "68c46dc7b0764104a81e589d89ca4916"
+preview_id = "68c46dc7b0764104a81e589d89ca4916"
 
 [vars]
 SITE_ORIGIN = "https://370283761.github.io/fushou-site"
