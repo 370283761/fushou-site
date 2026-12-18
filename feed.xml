@@ -3,19 +3,19 @@
   <channel>
     <title>俯首的芦苇</title>
     <link>https://370283761.github.io/fushou-site/</link>
-    <description>一个产品经理的 AI 使用记录。记录自己使用 AI 的过程：搭过什么、踩过什么坑、哪些真的留下来了。</description>
+    <description>俯首的芦苇，产品经理，十几年经验，待过零售、SaaS、广告。这里记录自己使用 AI 的过程：搭过什么、踩过什么坑、哪些真的留下来了。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 17 Dec 2026 10:23:36 +0800</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 09:00:00 +0800</lastBuildDate>
     <atom:link href="https://370283761.github.io/fushou-site/feed.xml" rel="self" type="application/rss+xml"/>
 
     <item>
       <title>AI 时代，产品经理不必全能，但不能只会动嘴</title>
       <link>https://370283761.github.io/fushou-site/articles/pm-ai-builder.html</link>
       <guid isPermaLink="true">https://370283761.github.io/fushou-site/articles/pm-ai-builder.html</guid>
-      <pubDate>Thu, 10 Dec 2026 09:01:00 +0800</pubDate>
+      <pubDate>Thu, 10 Dec 2026 09:00:00 +0800</pubDate>
       <author>俯首的芦苇</author>
-      <category>AI 时代的产品经理</category>
-      <description>产品经理正在做开发交付，这是一条转型路径，还是开发缺口被转嫁给 PM？产品经理不必成为每个岗位的替补，更重要的是站在问题和结果之间，定义标准、推动验证、修正方向并承担取舍。</description>
+      <category>AI 时代</category>
+      <description>产品经理正在被推向开发交付。这究竟是一条把产品判断推进到真实交付的转型路径，还是组织把开发产能缺口转嫁给 PM？文章讨论 AI 时代产品经理的位置、长项与责任。</description>
     </item>
 
     <item>
@@ -25,7 +25,7 @@
       <pubDate>Wed, 18 Nov 2026 09:00:00 +0800</pubDate>
       <author>俯首的芦苇</author>
       <category>人机协作</category>
-      <description>几个 AI 同时开工，方案一份比一份完整，合起来却跑不起来。带 AI 和带团队撞上同一个问题：执行的人越多，目标模糊制造的返工就越多。把执行交出去，不等于把责任也交出去。</description>
+      <description>几个AI同时开工，方案一份比一份完整，合起来却跑不起来。带AI和带团队撞上同一个问题：执行的人越多，目标模糊制造的返工就越多。三条具体做法：先对齐目标、把边界说清、动手前写验收。</description>
     </item>
 
     <item>
@@ -35,7 +35,7 @@
       <pubDate>Mon, 16 Nov 2026 09:00:00 +0800</pubDate>
       <author>俯首的芦苇</author>
       <category>人机边界</category>
-      <description>同样是“完成任务”，为什么有些事希望机器代劳，有些事却想亲自经历？用录音设备替换手写笔记之后我发现，真正的变化不是效率，是注意力从“记录”挪到了“理解”。记录可以让 AI 代劳，但理解必须自己完成。</description>
+      <description>用录音设备替换会议手写笔记后，作者发现真正的变化不是效率提升，而是注意力分配的改变。区分“效率逻辑”与“参与逻辑”：记录可以让 AI 代劳，但理解必须自己完成。</description>
     </item>
 
     <item>
@@ -45,7 +45,7 @@
       <pubDate>Fri, 13 Nov 2026 09:00:00 +0800</pubDate>
       <author>俯首的芦苇</author>
       <category>AI 知识管理</category>
-      <description>跑了半年多的 AI 知识管理实验：854 篇笔记、100 个主题、190 个概念词条，还有一条录音自动转写、AI 提取知识点并与存量知识比对的管线。收藏是囤积，拆解才是消化。</description>
+      <description>一个产品经理跑了半年多的AI知识管理实验：854篇笔记、100个主题、190个概念词条，以及一条录音自动转写、AI提取知识点并与存量知识库比对关联的管线。核心结论是：收藏是囤积，拆解才是消化。</description>
     </item>
 
   </channel>

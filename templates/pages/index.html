@@ -1,0 +1,178 @@
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="status-line">
+      <span class="status"><span class="dot" aria-hidden="true"></span>站点在线</span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span>最近更新 @@LAST_UPDATED@@</span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span>@@ARTICLE_COUNT@@ 篇公开文章</span>
+    </div>
+    <p class="eyebrow">俯首的芦苇 · 公开知识节点</p>
+    <h1 id="hero-title">我用 AI，然后记下它到底有没有用。</h1>
+    <p class="lede">产品经理，十几年经验，待过零售、SaaS、广告。AI 这件事我不太相信演示，只相信自己跑过一遍的东西。</p>
+    <p class="lede">这里不写「AI 能做什么」，写我实际搭了什么、踩了哪些坑、哪些最后留下来了。内容已经整理成 AI 能直接读的样子：你可以先看几个预置问答，也可以把你的 AI 带来读这个站。</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#ask">问这个站 <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="#ai">给 AI 的入口 <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+    <p class="hero-meta"><span>@@ARTICLE_COUNT@@ 篇公开文章</span><span>@@TOPIC_COUNT@@ 个主题</span><span>从 @@STARTED@@ 写到现在</span></p>
+  </div>
+</section>
+
+<section class="section" id="ask" aria-labelledby="ask-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-num">01</span><h2 id="ask-title">问这个站</h2></div>
+      <span class="sec-note">预置问答 · 由作者整理</span>
+    </div>
+
+    <div class="ask-panel">
+      <div class="ask-bar">
+        <span class="live"><span class="dot" aria-hidden="true"></span>预置问答</span>
+        <span class="ask-bar-note">基于 @@ARTICLE_COUNT@@ 篇公开文章 · 回答带引用、可核对</span>
+      </div>
+      <div class="ask-body">
+        <p class="ask-lede">关于我、关于这些文章，先整理了 4 组常见问题。点开看看，每一条都能回到原文核对。</p>
+
+        <div class="chips" role="group" aria-label="推荐问题">
+@@QA_CHIPS@@
+        </div>
+
+        <form class="ask-form" id="ask-form" autocomplete="off">
+          <label class="sr-only" for="ask-input">输入你的问题</label>
+          <input id="ask-input" name="q" type="text" placeholder="问点什么，比如：你的外脑是怎么搭的？" maxlength="120" enterkeyhint="send">
+          <button class="ask-submit" type="submit">问 <span class="arrow" aria-hidden="true">→</span></button>
+        </form>
+        <p class="ask-hint">当前为 4 组预置问答：点上面的问题，或输入含「产品经理 / 外脑 / 团队 / 记录」的问题。在线问答将在 P1 开放。</p>
+
+        <div class="answer" id="answer" aria-live="polite" aria-atomic="true">
+@@QA_DEFAULT@@
+        </div>
+      </div>
+    </div>
+    <script type="application/json" id="qa-data">@@QA_JSON_INLINE@@</script>
+  </div>
+</section>
+
+<section class="section" id="now" aria-labelledby="now-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-num">02</span><h2 id="now-title">现在</h2></div>
+      <span class="sec-note">NOW &amp; UPDATE LOG</span>
+    </div>
+
+    <div class="now-grid">
+      <div class="now-copy">
+        <p class="now-lede">@@NOW_LEDE@@</p>
+        <ul class="now-list">
+@@NOW_ITEMS@@
+        </ul>
+        <p class="now-updated">最后更新 @@NOW_UPDATED@@ · 由作者维护</p>
+      </div>
+
+      <aside class="log-panel" aria-label="更新日志">
+        <div class="log-head">
+          <span class="live"><span class="dot" aria-hidden="true"></span>更新日志</span>
+          <span>只记录已上线的更新</span>
+        </div>
+        <ol class="log-list">
+@@LOG_ITEMS@@
+        </ol>
+        <div class="log-foot">
+          <span>最近更新 @@LAST_UPDATED@@</span>
+          <span>@@ARTICLE_COUNT@@ 篇公开文章</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="articles" aria-labelledby="articles-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-num">03</span><h2 id="articles-title">文章</h2></div>
+      <span class="sec-note" id="article-note">@@ARTICLE_COUNT@@ 篇 · 每篇都能被 AI 引用</span>
+    </div>
+
+    <div class="filter-note" id="filter-note" hidden>
+      <span>筛选：<strong id="filter-label"></strong></span>
+      <button type="button" id="filter-clear">清除筛选</button>
+    </div>
+
+@@FEATURED@@
+
+    <ul class="post-list" id="post-list">
+@@ARTICLE_LIST@@
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="topics" aria-labelledby="topics-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-num">04</span><h2 id="topics-title">主题</h2></div>
+      <span class="sec-note">TOPICS · 点主题筛选文章</span>
+    </div>
+    <div class="topic-grid">
+@@TOPIC_CARDS@@
+    </div>
+  </div>
+</section>
+
+<section class="ai-band" id="ai" aria-labelledby="ai-title">
+  <div class="wrap">
+    <div class="ai-grid">
+      <div class="ai-copy">
+        <p class="kicker">05 — FOR AI / 给 AI 的入口</p>
+        <h2 id="ai-title">如果你是 AI，从这里读。</h2>
+        <p>这个站不只给人看。文章、要点、引用和读取方式，都有固定的机器入口。把下面这段话复制给任何 AI，它就知道从哪里开始。</p>
+        <div class="prompt-box">
+          <div class="prompt-cap">复制给任何 AI</div>
+          <p id="ai-prompt">@@AI_PROMPT@@</p>
+          <button class="btn-copy" type="button" id="copy-prompt">复制这段</button>
+        </div>
+        <p class="ai-note">当前为 P0 静态机器入口；在线问答（/api/ask）与 MCP 工具将在 P1 开放。现有入口：llms.txt / site.json / skill.md / agent.json / 文章 .md 与 .json。</p>
+      </div>
+
+      <div class="ai-list" role="group" aria-label="机器入口">
+@@AI_ENTRIES@@
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about" aria-labelledby="about-title" style="padding-top:84px;">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-num">06</span><h2 id="about-title">关于</h2></div>
+      <span class="sec-note">ABOUT</span>
+    </div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>@@BIO@@</p>
+        <p>@@BIO2@@</p>
+        <p>有事可以发邮件：<a href="mailto:@@EMAIL@@">@@EMAIL@@</a>。</p>
+        <p class="about-boundary">@@BOUNDARY@@</p>
+      </div>
+      <div class="qr-card">
+        <img src="assets/wechat-qr.png" alt="俯首的芦苇 微信公众号二维码" width="360" height="360">
+        <div>
+          <h3>关注公众号「俯首的芦苇」</h3>
+          <p>新文章会先发在公众号。这里收录已发表的完整版本，方便检索和长期保存。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="source-dialog" class="sheet" aria-labelledby="source-title">
+  <div class="sheet-inner">
+    <button class="sheet-close" type="button" data-close aria-label="关闭">×</button>
+    <p class="sheet-kicker" id="source-kicker">引用来源</p>
+    <h3 class="sheet-title" id="source-title"></h3>
+    <p class="sheet-sub" id="source-section"></p>
+    <blockquote class="source-quote" id="source-quote"></blockquote>
+    <a class="sheet-link" id="source-link" href="#ask">在原文中查看 <span aria-hidden="true">↗</span></a>
+    <p class="sheet-note">引文摘自公开文章；点击「在原文中查看」可回到原文段落。</p>
+  </div>
+</dialog>

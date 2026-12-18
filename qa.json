@@ -1,0 +1,358 @@
+{
+  "items": {
+    "q1": {
+      "question": "AI 时代，产品经理到底该往哪走？",
+      "badge": "预置问答",
+      "meta": "基于 1 篇公开文章 · 3 处引用",
+      "note": "由作者整理",
+      "paragraphs": [
+        "不必人人变成全栈，但不能只做需求的传递者和 AI 产出的验收员。[1] AI 让单项产出变便宜之后，问题有没有真的被解决，反而更容易被看见。",
+        "产品经理更重要的位置，是站在问题和结果之间：说清楚为什么做、什么结果才算解决；把 AI 和专业的人组织起来，让方案经过真实反馈；方向不对时及时调整，也对最后的取舍负责。[2]",
+        "独立交付可以是一条转型路径，但要分清是能力扩展，还是组织把开发缺口转嫁给了 PM。[3]"
+      ],
+      "citations": [
+        {
+          "n": 1,
+          "article": "pm-ai-builder",
+          "block": "p-30",
+          "title": "AI 时代，产品经理不必全能，但不能只会动嘴",
+          "url": "https://370283761.github.io/fushou-site/articles/pm-ai-builder.html#p-30",
+          "section": "正文 · 结尾",
+          "quote": "所以，产品经理不必把自己变成每个岗位的替补，也不能只做需求的传递者和 AI 产出的验收员。"
+        },
+        {
+          "n": 2,
+          "article": "pm-ai-builder",
+          "block": "p-30",
+          "title": "AI 时代，产品经理不必全能，但不能只会动嘴",
+          "url": "https://370283761.github.io/fushou-site/articles/pm-ai-builder.html#p-30",
+          "section": "正文 · 结尾",
+          "quote": "更重要的位置，是站在问题和结果之间：说清楚为什么做、什么结果才算解决；把 AI 和专业的人组织起来，让方案经过真实反馈；发现方向不对时，及时调整，也对最后的取舍负责。"
+        },
+        {
+          "n": 3,
+          "article": "pm-ai-builder",
+          "block": "p-26",
+          "title": "AI 时代，产品经理不必全能，但不能只会动嘴",
+          "url": "https://370283761.github.io/fushou-site/articles/pm-ai-builder.html#p-26",
+          "section": "正文 · 中段",
+          "quote": "但这条路值得追问：你是在把产品判断推进到真实交付，还是公司把开发交付的缺口直接放到了产品经理身上？两者表面上都叫「自己做出来」，但前者扩大了产品经理能负责的范围，后者可能只是多背了一份岗位工作。"
+        }
+      ],
+      "followups": [
+        {
+          "label": "带 AI 和带团队，有什么相通的地方？",
+          "key": "q3"
+        },
+        {
+          "label": "AI 替你记录，你还需要亲自经历吗？",
+          "key": "q4"
+        }
+      ],
+      "keywords": [
+        "产品经理",
+        "product manager",
+        "pm",
+        "builder",
+        "全栈",
+        "开发交付",
+        "转型",
+        "全能",
+        "动嘴",
+        "岗位",
+        "替代",
+        "取代"
+      ],
+      "foot": "预置问答由作者整理；回答只基于公开文章，请以原文为准。"
+    },
+    "q2": {
+      "question": "你的「外脑」是怎么搭的？",
+      "badge": "预置问答",
+      "meta": "基于 1 篇公开文章 · 4 处引用",
+      "note": "由作者整理",
+      "paragraphs": [
+        "跑了半年多，现在是 854 篇笔记：100 个主题笔记、190 个概念词条、48 个人物档案、34 个公司档案。[1]",
+        "关键是那条入库规则：所有内容进来之前，先让 AI 拆成结构化卡片——它属于哪个环节、核心概念是什么、跟之前哪些内容有关。每个概念单独建一张卡。[2]",
+        "最好用的是一条自动化管线：录音 → 自动转写 → AI 提取知识点 → 与已有知识库比对（新增 / 可补充 / 有矛盾）。每天还有沉淀日报和简报，14 周没断过。[3] 一句话：收藏是囤积，拆解才是消化。[4]"
+      ],
+      "citations": [
+        {
+          "n": 1,
+          "article": "854-notes-external-brain",
+          "block": "ul-1",
+          "title": "854篇笔记之后，聊聊我的“外脑”",
+          "url": "https://370283761.github.io/fushou-site/articles/854-notes-external-brain.html#ul-1",
+          "section": "854 篇笔记都是些什么",
+          "quote": "100个主题笔记（AI Agent、组织变革、评测方法论……） 190个概念词条（从“Rubric三层判分合同”到“狗屁工作”，什么都有） 48个人物档案（Paul Graham、杨植麟、段永平……） 34个公司档案（Anthropic、DeepSeek、字节……）"
+        },
+        {
+          "n": 2,
+          "article": "854-notes-external-brain",
+          "block": "p-7",
+          "title": "854篇笔记之后，聊聊我的“外脑”",
+          "url": "https://370283761.github.io/fushou-site/articles/854-notes-external-brain.html#p-7",
+          "section": "存了不等于记住：一条入库规则",
+          "quote": "所有进来的东西，必须让AI先过一遍，拆成结构化的卡片才准入库。"
+        },
+        {
+          "n": 3,
+          "article": "854-notes-external-brain",
+          "block": "p-15",
+          "title": "854篇笔记之后，聊聊我的“外脑”",
+          "url": "https://370283761.github.io/fushou-site/articles/854-notes-external-brain.html#p-15",
+          "section": "真正常用的是那条自动化管线",
+          "quote": "开会的时候随手录，录完自动传飞书，飞书自动转写成文字，然后AI提取知识点，跟已有的知识库做比对：哪些是新东西、哪些能补充到已有主题、哪些有矛盾需要注意。"
+        },
+        {
+          "n": 4,
+          "article": "854-notes-external-brain",
+          "block": "p-25",
+          "title": "854篇笔记之后，聊聊我的“外脑”",
+          "url": "https://370283761.github.io/fushou-site/articles/854-notes-external-brain.html#p-25",
+          "section": "工具不重要，转变才重要",
+          "quote": "收藏是囤积，拆解才是消化。"
+        }
+      ],
+      "followups": [
+        {
+          "label": "AI 时代，产品经理到底该往哪走？",
+          "key": "q1"
+        },
+        {
+          "label": "AI 替你记录，你还需要亲自经历吗？",
+          "key": "q4"
+        }
+      ],
+      "keywords": [
+        "外脑",
+        "笔记",
+        "知识",
+        "854",
+        "管线",
+        "obsidian",
+        "收藏",
+        "卡片",
+        "飞书",
+        "知识管理"
+      ],
+      "foot": "预置问答由作者整理；回答只基于公开文章，请以原文为准。"
+    },
+    "q3": {
+      "question": "带 AI 和带团队，有什么相通的地方？",
+      "badge": "预置问答",
+      "meta": "基于 1 篇公开文章 · 4 处引用",
+      "note": "由作者整理",
+      "paragraphs": [
+        "执行的人越多，目标模糊制造的返工就越多。[1] 后来同时让几个 AI 干活，同样的失效又重演了：任务分得很快，结果也交得很快，但只要没先说清目标，它们就会各自找一个合理的方向，认真走下去。",
+        "所以我后来把力气花在三件更前面的事上：先对齐目标，尤其说清「什么暂时不做」[2]；把边界写清楚——你可以决定什么、遇到什么必须回来确认、什么不许碰[3]；动手前先写验收，标准不一定完美，至少大家知道往哪里改。",
+        "带 AI 和带团队最不像的地方是：AI 可以模拟讨论，却不真正承担结果。把执行交出去，不等于把责任也交出去。[4]"
+      ],
+      "citations": [
+        {
+          "n": 1,
+          "article": "ai-and-teams",
+          "block": "p-11",
+          "title": "带AI之后，我重新理解了带团队",
+          "url": "https://370283761.github.io/fushou-site/articles/ai-and-teams.html#p-11",
+          "section": "正文 · 开头",
+          "quote": "执行的人越多，目标模糊制造的返工就越多。"
+        },
+        {
+          "n": 2,
+          "article": "ai-and-teams",
+          "block": "p-15",
+          "title": "带AI之后，我重新理解了带团队",
+          "url": "https://370283761.github.io/fushou-site/articles/ai-and-teams.html#p-15",
+          "section": "一、先对齐目标，再分任务",
+          "quote": "现在我会把三句话放在任务前面：为什么做，给谁用，什么暂时不做。"
+        },
+        {
+          "n": 3,
+          "article": "ai-and-teams",
+          "block": "p-21",
+          "title": "带AI之后，我重新理解了带团队",
+          "url": "https://370283761.github.io/fushou-site/articles/ai-and-teams.html#p-21",
+          "section": "二、边界不是限制，是少返工",
+          "quote": "所以我现在会把边界写成三句话：你可以决定什么；遇到什么必须回来确认；什么不许碰。"
+        },
+        {
+          "n": 4,
+          "article": "ai-and-teams",
+          "block": "p-33",
+          "title": "带AI之后，我重新理解了带团队",
+          "url": "https://370283761.github.io/fushou-site/articles/ai-and-teams.html#p-33",
+          "section": "四、但AI不会替你承担责任",
+          "quote": "把执行交出去，不等于把责任也交出去。"
+        }
+      ],
+      "followups": [
+        {
+          "label": "AI 时代，产品经理到底该往哪走？",
+          "key": "q1"
+        },
+        {
+          "label": "你的「外脑」是怎么搭的？",
+          "key": "q2"
+        }
+      ],
+      "keywords": [
+        "团队",
+        "管理",
+        "带人",
+        "边界",
+        "验收",
+        "协作",
+        "同事",
+        "带ai",
+        "带 ai",
+        "返工"
+      ],
+      "foot": "预置问答由作者整理；回答只基于公开文章，请以原文为准。"
+    },
+    "q4": {
+      "question": "AI 替你记录，你还需要亲自经历吗？",
+      "badge": "预置问答",
+      "meta": "基于 1 篇公开文章 · 3 处引用",
+      "note": "由作者整理",
+      "paragraphs": [
+        "看情况。记录可以交给 AI：录音豆替我把转写、知识点提取、日报都做了，我开会时不用再在听和写之间来回切换。真正的变化不是效率，是注意力从「记录」挪到了「理解」[1]——我从记录者变回了参与者。[2]",
+        "但理解不能外包。有些事的价值不在结果里，在亲自经历的过程。记录可以让 AI 代劳，但理解必须自己完成。[3]"
+      ],
+      "citations": [
+        {
+          "n": 1,
+          "article": "record-and-participate",
+          "block": "p-29",
+          "title": "记录与参与：AI 应该替你记录，还是替你经历？",
+          "url": "https://370283761.github.io/fushou-site/articles/record-and-participate.html#p-29",
+          "section": "三、省下来的注意力，去哪了",
+          "quote": "所以“参与”这个词，更准确地说，是注意力分配变了。从“分配到记录”变成了“分配到理解”。"
+        },
+        {
+          "n": 2,
+          "article": "record-and-participate",
+          "block": "p-13",
+          "title": "记录与参与：AI 应该替你记录，还是替你经历？",
+          "url": "https://370283761.github.io/fushou-site/articles/record-and-participate.html#p-13",
+          "section": "一、记录是手段，不是目的",
+          "quote": "录音豆解决的第一个问题，是让我从“记录者”变回“参与者”。"
+        },
+        {
+          "n": 3,
+          "article": "record-and-participate",
+          "block": "p-39",
+          "title": "记录与参与：AI 应该替你记录，还是替你经历？",
+          "url": "https://370283761.github.io/fushou-site/articles/record-and-participate.html#p-39",
+          "section": "五、最后",
+          "quote": "记录可以让AI代劳，但理解必须自己完成。"
+        }
+      ],
+      "followups": [
+        {
+          "label": "你的「外脑」是怎么搭的？",
+          "key": "q2"
+        },
+        {
+          "label": "带 AI 和带团队，有什么相通的地方？",
+          "key": "q3"
+        }
+      ],
+      "keywords": [
+        "经历",
+        "参与",
+        "录音",
+        "注意力",
+        "理解",
+        "会议",
+        "记录",
+        "录音豆"
+      ],
+      "foot": "预置问答由作者整理；回答只基于公开文章，请以原文为准。"
+    }
+  },
+  "routes": [
+    {
+      "key": "q1",
+      "words": [
+        "产品经理",
+        "product manager",
+        "pm",
+        "builder",
+        "全栈",
+        "开发交付",
+        "转型",
+        "全能",
+        "动嘴",
+        "岗位",
+        "替代",
+        "取代"
+      ]
+    },
+    {
+      "key": "q2",
+      "words": [
+        "外脑",
+        "笔记",
+        "知识",
+        "854",
+        "管线",
+        "obsidian",
+        "收藏",
+        "卡片",
+        "飞书",
+        "知识管理"
+      ]
+    },
+    {
+      "key": "q3",
+      "words": [
+        "团队",
+        "管理",
+        "带人",
+        "边界",
+        "验收",
+        "协作",
+        "同事",
+        "带ai",
+        "带 ai",
+        "返工"
+      ]
+    },
+    {
+      "key": "q4",
+      "words": [
+        "经历",
+        "参与",
+        "录音",
+        "注意力",
+        "理解",
+        "会议",
+        "记录",
+        "录音豆"
+      ]
+    }
+  ],
+  "fallback": {
+    "question": "",
+    "badge": "边界回答",
+    "meta": "当前为预置问答",
+    "note": "",
+    "paragraphs": [
+      "这个问题不在当前的 4 组预置问答里。当前阶段还不能回答任意问题；在线问答将在 P1 开放。",
+      "现在可以换个问法，或者直接发邮件给作者：370283761@qq.com。"
+    ],
+    "citations": [],
+    "followups": [
+      {
+        "label": "AI 时代，产品经理到底该往哪走？",
+        "key": "q1"
+      },
+      {
+        "label": "你的「外脑」是怎么搭的？",
+        "key": "q2"
+      }
+    ],
+    "keywords": [],
+    "foot": "当前为预置问答；在线问答在 P1 开放。"
+  }
+}

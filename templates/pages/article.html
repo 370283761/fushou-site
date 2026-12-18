@@ -1,0 +1,57 @@
+<div class="wrap">
+  <article class="article-page">
+    <header class="article-header">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="../index.html">首页</a><span class="sep" aria-hidden="true">/</span><a href="index.html">文章</a><span class="sep" aria-hidden="true">/</span><span>@@TITLE@@</span>
+      </nav>
+      <h1>@@TITLE@@</h1>
+      <div class="article-meta">
+        <span class="author">俯首的芦苇</span>
+        <span aria-hidden="true">·</span>
+        <time datetime="@@DATE@@">@@DATE_DISPLAY@@</time>
+        <span aria-hidden="true">·</span>
+        <span>约 @@READING_MINUTES@@ 分钟阅读</span>
+      </div>
+      <div class="article-tags">@@TAGS@@</div>
+    </header>
+
+    <div class="summary-card">
+@@SUMMARY_CARD@@
+    </div>
+
+    <div class="questions-card">
+@@QUESTIONS_CARD@@
+    </div>
+
+    <div class="prose">
+@@BODY@@
+    </div>
+
+    <div class="article-tools">
+      <div class="tool-row">
+        <span class="tool-label">机器版</span>
+        <a class="tool-link" href="@@MD_HREF@@">Markdown <span aria-hidden="true">↗</span></a>
+        <a class="tool-link" href="@@JSON_HREF@@">JSON <span aria-hidden="true">↗</span></a>
+        <span class="tool-label tool-label-next">给 AI</span>
+        <a class="tool-link" href="@@AGENT_HREF@@">给 AI 的说明 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="cite-box" id="citation">
+        <span class="tool-label">引用本文</span>
+        <code id="citation-text">@@CITATION_TEXT@@</code>
+        <button class="btn btn-ghost btn-small" type="button" data-copy-target="citation-text">复制引用</button>
+      </div>
+    </div>
+
+    <nav class="article-pager" aria-label="上一篇和下一篇">
+@@PAGER@@
+    </nav>
+
+    <div class="author-box">
+      <div class="avatar" aria-hidden="true">芦</div>
+      <div class="info">
+        <p><strong>俯首的芦苇</strong> · 产品经理，十几年经验，待过零售、SaaS、广告。</p>
+        <p>记录自己使用 AI 的过程。欢迎去 <a href="../about.html">关于页</a> 看更多，或直接发邮件：<a href="mailto:@@EMAIL@@">@@EMAIL@@</a>。</p>
+      </div>
+    </div>
+  </article>
+</div>

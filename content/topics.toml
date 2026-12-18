@@ -1,0 +1,14 @@
+[[topic]]
+id = "ai-pm"
+name = "AI 与产品经理"
+description = "当 AI 能直接交付，产品经理要站在什么位置。"
+
+[[topic]]
+id = "brain"
+name = "外脑与知识管理"
+description = "从收藏到拆解：一套跑了半年的个人知识系统。"
+
+[[topic]]
+id = "collab"
+name = "人机协作与团队"
+description = "哪些交给 AI，哪些必须自己来；带 AI 和带团队的相通处。"
