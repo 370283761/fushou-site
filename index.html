@@ -137,7 +137,7 @@
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="wrap">
     <div class="status-line">
-      <span class="status"><span class="dot" aria-hidden="true"></span>站点在线</span>
+      <span class="status"><span class="dot" aria-hidden="true"></span><span id="status-label">站点在线</span></span>
       <span class="sep" aria-hidden="true">/</span>
       <span>最近更新 2026-12-18</span>
       <span class="sep" aria-hidden="true">/</span>
@@ -159,12 +159,12 @@
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-title"><span class="sec-num">01</span><h2 id="ask-title">问这个站</h2></div>
-      <span class="sec-note">预置问答 · 由作者整理</span>
+      <span class="sec-note" id="ask-note-label">预置问答 · 由作者整理</span>
     </div>
 
     <div class="ask-panel">
       <div class="ask-bar">
-        <span class="live"><span class="dot" aria-hidden="true"></span>预置问答</span>
+        <span class="live"><span class="dot" aria-hidden="true"></span><span id="ask-mode-label">预置问答</span></span>
         <span class="ask-bar-note">基于 4 篇公开文章 · 回答带引用、可核对</span>
       </div>
       <div class="ask-body">
@@ -182,7 +182,8 @@
           <input id="ask-input" name="q" type="text" placeholder="问点什么，比如：你的外脑是怎么搭的？" maxlength="120" enterkeyhint="send">
           <button class="ask-submit" type="submit">问 <span class="arrow" aria-hidden="true">→</span></button>
         </form>
-        <p class="ask-hint">当前为 4 组预置问答：点上面的问题，或输入含「产品经理 / 外脑 / 团队 / 记录」的问题。在线问答将在 P1 开放。</p>
+        <p class="ask-hint" id="ask-hint">当前为 4 组预置问答：点上面的问题，或输入含「产品经理 / 外脑 / 团队 / 记录」的问题。在线问答将在 P1 开放。</p>
+        <p class="lead-status" id="lead-status" hidden></p>
 
         <div class="answer" id="answer" aria-live="polite" aria-atomic="true">
 <div class="answer-meta"><span class="badge badge-demo">预置问答</span><span>基于 1 篇公开文章 · 3 处引用</span><span>· 由作者整理</span></div><div class="answer-text"><p>不必人人变成全栈，但不能只做需求的传递者和 AI 产出<span class="cite-group">的验收员。<button class="cite" type="button" data-qa="q1" data-cite="0" aria-label="查看引用 1：AI 时代，产品经理不必全能，但不能只会动嘴">1</button></span> AI 让单项产出变便宜之后，问题有没有真的被解决，反而更容易被看见。</p><p>产品经理更重要的位置，是站在问题和结果之间：说清楚为什么做、什么结果才算解决；把 AI 和专业的人组织起来，让方案经过真实反馈；方向不对时及时调整，也对最后的<span class="cite-group">取舍负责。<button class="cite" type="button" data-qa="q1" data-cite="1" aria-label="查看引用 2：AI 时代，产品经理不必全能，但不能只会动嘴">2</button></span></p><p>独立交付可以是一条转型路径，但要分清是能力扩展，还是组织把开发缺口转嫁给<span class="cite-group">了 PM。<button class="cite" type="button" data-qa="q1" data-cite="2" aria-label="查看引用 3：AI 时代，产品经理不必全能，但不能只会动嘴">3</button></span></p></div><div class="answer-sources"><span class="src-label">依据</span><button class="source" type="button" data-qa="q1" data-cite="0" aria-label="查看引用 1：AI 时代，产品经理不必全能，但不能只会动嘴，正文 · 结尾"><span class="source-idx">[1]</span><span class="source-main"><span class="source-title">AI 时代，产品经理不必全能，但不能只会动嘴</span><span class="source-section">正文 · 结尾</span></span><span class="source-go" aria-hidden="true">↗</span></button><button class="source" type="button" data-qa="q1" data-cite="1" aria-label="查看引用 2：AI 时代，产品经理不必全能，但不能只会动嘴，正文 · 结尾"><span class="source-idx">[2]</span><span class="source-main"><span class="source-title">AI 时代，产品经理不必全能，但不能只会动嘴</span><span class="source-section">正文 · 结尾</span></span><span class="source-go" aria-hidden="true">↗</span></button><button class="source" type="button" data-qa="q1" data-cite="2" aria-label="查看引用 3：AI 时代，产品经理不必全能，但不能只会动嘴，正文 · 中段"><span class="source-idx">[3]</span><span class="source-main"><span class="source-title">AI 时代，产品经理不必全能，但不能只会动嘴</span><span class="source-section">正文 · 中段</span></span><span class="source-go" aria-hidden="true">↗</span></button></div><div class="answer-actions"><button class="btn btn-primary btn-small" type="button" id="copy-answer" data-qa="q1">复制这段（含引用）</button><button class="btn btn-ghost btn-small" type="button" id="again-ask">继续问</button></div><div class="followups"><span class="followup-label">接着问</span><button class="followup" type="button" data-follow="q3">带 AI 和带团队，有什么相通的地方？</button><button class="followup" type="button" data-follow="q4">AI 替你记录，你还需要亲自经历吗？</button></div><p class="answer-foot">预置问答由作者整理；回答只基于公开文章，请以原文为准。</p>
@@ -281,7 +282,7 @@
           <p id="ai-prompt">读取 https://370283761.github.io/fushou-site/skill.md ，然后基于站内公开文章回答：他怎么看 AI 时代的产品经理？</p>
           <button class="btn-copy" type="button" id="copy-prompt">复制这段</button>
         </div>
-        <p class="ai-note">当前为 P0 静态机器入口；在线问答（/api/ask）与 MCP 工具将在 P1 开放。现有入口：llms.txt / site.json / skill.md / agent.json / 文章 .md 与 .json。</p>
+        <p class="ai-note" id="ai-note">当前为 P0 静态机器入口；在线问答（/api/ask）与 MCP 工具将在 P1 开放。现有入口：llms.txt / site.json / skill.md / agent.json / 文章 .md 与 .json。</p>
       </div>
 
       <div class="ai-list" role="group" aria-label="机器入口">
@@ -342,6 +343,7 @@
         <a href="articles/index.html">文章</a>
         <a href="#topics">主题</a>
         <a href="#ai">给 AI</a>
+
         <a href="feed.xml">RSS</a>
         <a href="https://github.com/370283761/fushou-site">GitHub</a>
         <a href="mailto:370283761@qq.com">邮箱</a>

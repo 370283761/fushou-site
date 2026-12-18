@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""俯首的芦苇 · 站点静态校验（P0）
+"""俯首的芦苇 · 站点静态校验（P0 / P1）
 
 用法（在仓库根）：
     python3 tools/verify.py                 # 校验本地生成物
@@ -111,6 +111,12 @@ def check_required_files() -> None:
         required += [f"articles/{slug}.html", f"articles/{slug}.md", f"articles/{slug}.json", f"content/articles/{slug}.md"]
     for t in ("ai-pm", "brain", "collab"):
         required.append(f"topics/{t}.html")
+    if (ROOT / "api").exists():
+        for rel in ["api/wrangler.toml", "api/package.json", "api/src/index.js", "api/src/ask.js", "api/src/mcp.js",
+                    "api/src/leads.js", "api/src/auth.js", "api/test/citations.test.mjs", "tests/golden/questions.json",
+                    "tests/golden/run.py", "tests/mcp/check.py", "tests/lead/check.py", "tools/leads.py"]:
+            if not (ROOT / rel).exists():
+                err(f"缺少 P1 必需文件: {rel}")
     for rel in required:
         if not (ROOT / rel).exists():
             err(f"缺少必需文件: {rel}")
@@ -123,8 +129,9 @@ def check_json_and_placeholders() -> dict:
             data[rel] = json.loads(read(rel))
         except Exception as e:
             err(f"JSON 解析失败 {rel}: {e}")
+    skip_json_parts = {"node_modules", ".git", ".npm-cache", ".wrangler-home", ".wrangler"}
     for rel in sorted(ROOT.rglob("*.json")):
-        if ".git" in rel.parts:
+        if any(p in skip_json_parts for p in rel.parts):
             continue
         if rel.name == "legacy-articles.json":
             continue
@@ -133,7 +140,7 @@ def check_json_and_placeholders() -> dict:
         except Exception as e:
             err(f"JSON 解析失败 {rel.relative_to(ROOT)}: {e}")
     # placeholder scan on generated files (exclude templates and source files)
-    skip_dirs = {"templates", "content", "tools", "tests", ".git", "assets", "node_modules"}
+    skip_dirs = {"templates", "content", "tools", "tests", ".git", "assets", "node_modules", "api", ".npm-cache", ".wrangler-home", ".wrangler"}
     for path in ROOT.rglob("*"):
         if not path.is_file() or path.suffix not in {".html", ".json", ".md", ".txt", ".xml", ".toml"}:
             continue
@@ -189,8 +196,15 @@ def check_paragraph_jsons() -> None:
             err(f"{slug}: 文章页缺少原标题")
 
 
+SITE_SKIP_PARTS = {".git", "templates", "node_modules", ".npm-cache", ".wrangler-home", ".wrangler"}
+
+
+def _is_site_page(path) -> bool:
+    return not any(part in SITE_SKIP_PARTS for part in path.parts)
+
+
 def check_links_and_ids() -> None:
-    pages = [p for p in ROOT.rglob("*.html") if ".git" not in p.parts and "templates" not in p.parts]
+    pages = [p for p in ROOT.rglob("*.html") if _is_site_page(p)]
     for path in sorted(pages):
         rel = path.relative_to(ROOT).as_posix()
         s = path.read_text(encoding="utf-8")
@@ -274,12 +288,69 @@ def check_machine(data: dict) -> None:
             err(f"articles/{a['slug']}.md: 缺少标题")
     # agent.json
     ag = data["agent.json"]
+    site_ai = data["site.json"].get("ai", {})
+    has_api = bool(site_ai.get("api"))
+    api_keys = {"ask", "search", "health", "mcp", "lead", "lead_me"}
     for k, v in ag.get("entries", {}).items():
+        if k in api_keys and str(v).startswith("http"):
+            continue  # P1 的 API / MCP 是 Worker 地址，不要求落在静态仓库里
         rel = file_for_url(v, base)
         if not rel or not (ROOT / rel).exists():
             err(f"agent.json entries.{k} 指向不存在文件: {v}")
-    if "/api/ask" not in ag.get("not_available", []) or "/mcp" not in ag.get("not_available", []):
-        err("agent.json: not_available 应包含 /api/ask 与 /mcp（P0 尚未上线）")
+    if has_api:
+        api_base = site_ai["api"].get("base", "")
+        if not api_base:
+            err("site.json: ai.api.base 不能为空")
+        for k in ("ask", "search", "health"):
+            if site_ai["api"].get(k) != api_base + "/api/" + k:
+                err(f"site.json: ai.api.{k} 与 base 不一致")
+        if site_ai.get("mcp") != api_base + "/mcp":
+            err("site.json: ai.mcp 与 api base 不一致")
+        if ag.get("stage") != "P1":
+            err("agent.json: stage 应为 P1")
+        if ag.get("not_available"):
+            err("agent.json: P1 时 not_available 应为空")
+        for k, suffix in [("ask", "/api/ask"), ("search", "/api/search"), ("health", "/api/health"), ("mcp", "/mcp"), ("lead", "/api/lead"), ("lead_me", "/api/lead/me")]:
+            if ag.get("entries", {}).get(k) != api_base + suffix:
+                err(f"agent.json: entries.{k} 应为 {api_base + suffix}")
+        if (ag.get("mcp") or {}).get("url") != api_base + "/mcp":
+            err("agent.json: mcp.url 与 api base 不一致")
+        if (ag.get("mcp") or {}).get("ask_site_requires_lead_token") is not True:
+            err("agent.json: mcp.ask_site_requires_lead_token 应为 true")
+        if "在线问答（P1 已上线" not in read("agent/index.html") or "MCP 工具（P1 已上线）" not in read("agent/index.html"):
+            err("agent/index.html: P1 构建缺少在线问答/MCP 已上线说明")
+        # 留资门槛
+        lead = site_ai.get("lead") or {}
+        if lead.get("endpoint") != api_base + "/api/lead" or lead.get("me") != api_base + "/api/lead/me":
+            err("site.json: ai.lead endpoint/me 与 api base 不一致")
+        if lead.get("required_for") != ["/api/ask", "/mcp:ask_site"]:
+            err("site.json: ai.lead.required_for 应为 /api/ask 与 /mcp:ask_site")
+        if (ag.get("lead") or {}).get("endpoint") != api_base + "/api/lead":
+            err("agent.json: lead.endpoint 与 api base 不一致")
+        about = read("about.html")
+        if 'id="privacy"' not in about or "留资与隐私说明" not in about:
+            err("about.html: P1 构建缺少留资与隐私说明")
+        appjs = read("assets/app.js")
+        for needle in ["fushou-lead-v1", "/api/lead", "/api/lead/me", "留资后提问", "清除本机留资"]:
+            if needle not in appjs:
+                err(f"assets/app.js: 缺少留资交互「{needle}」")
+        home = read("index.html")
+        if 'id="lead-status"' not in home:
+            err("index.html: 缺少 lead-status")
+        if "需先留资" not in home:
+            err("index.html: P1 文案应说明在线问答需先留资")
+        if "about.html#privacy" not in home:
+            err("index.html: 留资说明入口应指向 about.html#privacy")
+        if "http://127.0.0.1:8788" in read("index.html") and "fushou-api-base" not in read("index.html"):
+            err("index.html: 存在本地 API 地址但缺少 meta")
+        meta = re.search(r'<meta name="fushou-api-base" content="([^"]+)">', read("index.html"))
+        if not meta or meta.group(1) != api_base:
+            err("index.html: fushou-api-base 与 site.json 不一致")
+    else:
+        if ag.get("stage") != "P0":
+            err("agent.json: stage 应为 P0")
+        if "/api/ask" not in ag.get("not_available", []) or "/mcp" not in ag.get("not_available", []):
+            err("agent.json: not_available 应包含 /api/ask 与 /mcp（P0 尚未上线）")
     # qa
     qa = data["qa.json"]
     items = qa.get("items") or {}
@@ -320,14 +391,28 @@ def check_machine(data: dict) -> None:
                 err("index.html: 内联 qa-data 与 qa.json 不一致")
         except Exception as e:
             err(f"index.html: 内联 qa-data 解析失败: {e}")
-    # P0 honesty copy
-    all_html = "\n".join(read(p.relative_to(ROOT).as_posix()) for p in ROOT.rglob("*.html") if ".git" not in p.parts and "templates" not in p.parts)
-    for forbidden in ["值守中", "AGENT 在线", "Agent 在线", "巡检 13/13", "0 断链"]:
+    # 诚实标注：P0 / P1 共用禁止项；按 stage 检查必需文案
+    all_html = "\n".join(read(p.relative_to(ROOT).as_posix()) for p in ROOT.rglob("*.html") if _is_site_page(p))
+    for forbidden in ["值守中", "AGENT 在线", "巡检 13/13", "0 断链"]:
         if forbidden in all_html:
-            err(f"P0 页面出现了尚未实现能力的文案: {forbidden}")
-    for needle in ["预置问答", "站点在线", "P1 开放"]:
-        if needle not in home:
-            err(f"index.html: 缺少 P0 阶段状态文案「{needle}」")
+            err(f"页面出现了尚未实现能力的文案: {forbidden}")
+    if has_api:
+        for needle in ["预置问答", "站点在线", "在线问答已接入"]:
+            if needle not in home:
+                err(f"index.html: 缺少 P1 阶段文案「{needle}」")
+        appjs = read("assets/app.js")
+        for needle in ["Agent 在线", "在线问答", "预置问答（降级）"]:
+            if needle not in appjs:
+                err(f"assets/app.js: 缺少 P1 交互文案「{needle}」")
+        if "P1 开放" in home:
+            err("index.html: P1 构建仍包含 P0 的「P1 开放」文案")
+    else:
+        for forbidden in ["Agent 在线"]:
+            if forbidden in all_html:
+                err(f"P0 页面出现了尚未实现能力的文案: {forbidden}")
+        for needle in ["预置问答", "站点在线", "P1 开放"]:
+            if needle not in home:
+                err(f"index.html: 缺少 P0 阶段状态文案「{needle}」")
 
 
 def check_llms_sitemap_feed() -> None:
@@ -454,6 +539,21 @@ def check_live(base_override: str | None = None) -> None:
         ensure_md(remap(a["md"]))
         check(remap(a["json"]), "json")
     check(base + "/agent/", "text/html")
+    # P1：检查线上 Worker 健康接口（若已配置 api_base）
+    api = (site.get("ai") or {}).get("api") or {}
+    if api.get("health"):
+        try:
+            code, ctype, body = fetch(api["health"])
+            if code != 200:
+                err(f"线上 API health 状态 {code}: {api['health']}")
+            else:
+                data = json.loads(body)
+                if not data.get("ok"):
+                    err(f"线上 API health 返回 ok!=true: {body[:120]}")
+                else:
+                    print("live api: OK", api["health"])
+        except Exception as e:
+            err(f"线上 API health 获取失败 {api.get('health')}: {e}")
 
 
 def main() -> int:

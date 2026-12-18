@@ -14,6 +14,7 @@ description: 读取「俯首的芦苇」的公开文章，回答关于作者观�
 3. 回答时附上标题、小节/段落与原文链接
 4. 没有公开写过的，直接说没有写过；不要替作者表态或承诺
 
+
 ## 文章
 - [AI 时代，产品经理不必全能，但不能只会动嘴](https://370283761.github.io/fushou-site/articles/pm-ai-builder.html) · [Markdown](https://370283761.github.io/fushou-site/articles/pm-ai-builder.md) · [JSON](https://370283761.github.io/fushou-site/articles/pm-ai-builder.json)
 - [带AI之后，我重新理解了带团队](https://370283761.github.io/fushou-site/articles/ai-and-teams.html) · [Markdown](https://370283761.github.io/fushou-site/articles/ai-and-teams.md) · [JSON](https://370283761.github.io/fushou-site/articles/ai-and-teams.json)

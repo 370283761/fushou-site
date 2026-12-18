@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""俯首的芦苇 · 站点构建器（P0 静态 AI Native 底座）
+"""俯首的芦苇 · 站点构建器（AI Native 静态底座 + P1 在线入口配置）
 
 用法（在仓库根）：
     python3 tools/build.py
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import sys
 import tomllib
@@ -297,6 +298,13 @@ def load_content() -> dict:
     site["base_url"] = base
     if not base.startswith("http"):
         raise BuildError("site.toml base_url 必须为 http(s) 地址")
+    # 在线问答 Worker 地址：空 = 纯静态 P0；本地开发可用 FUSHOU_API_BASE 覆盖。
+    api_base = os.environ.get("FUSHOU_API_BASE", site.get("api_base", "") or "").strip().rstrip("/")
+    if api_base and not api_base.startswith(("http://", "https://")):
+        raise BuildError("FUSHOU_API_BASE / api_base 必须为 http(s) 地址")
+    site["api_base"] = api_base
+    site["has_api"] = bool(api_base)
+    site["stage"] = "P1" if api_base else "P0"
     topics = read_toml(CONTENT / "topics.toml").get("topic", [])
     topic_by_id = {t["id"]: t for t in topics}
     if len(topic_by_id) != len(topics):
@@ -398,16 +406,29 @@ def resolve_qa(content: dict) -> dict:
         if key not in items:
             raise BuildError("qa_fallback followup 不存在: %s" % key)
         fb_follow.append({"label": items[key]["question"], "key": key})
+    if site.get("api_base"):
+        fb_badge = fb_raw.get("badge", "边界回答")
+        fb_meta = "在线问答不可用 · 显示预置兜底"
+        fb_paragraphs = [
+            "这个问题不在当前的 4 组预置问答里，在线问答暂时也没有给出回答。",
+            "可以换个问法再试，或者直接发邮件给作者：%s。" % site["email"],
+        ]
+        fb_foot = "在线问答不可用时，会回退到预置问答；回答只基于公开文章。"
+    else:
+        fb_badge = fb_raw.get("badge", "边界回答")
+        fb_meta = fb_raw.get("meta", "当前为预置问答")
+        fb_paragraphs = fb_raw.get("paragraphs", [])
+        fb_foot = "当前为预置问答；在线问答在 P1 开放。"
     fallback = {
         "question": "",
-        "badge": fb_raw.get("badge", "边界回答"),
-        "meta": fb_raw.get("meta", "当前为预置问答"),
+        "badge": fb_badge,
+        "meta": fb_meta,
         "note": "",
-        "paragraphs": fb_raw.get("paragraphs", []),
+        "paragraphs": fb_paragraphs,
         "citations": [],
         "followups": fb_follow,
         "keywords": [],
-        "foot": "当前为预置问答；在线问答在 P1 开放。",
+        "foot": fb_foot,
     }
 
     routes = [{"key": qid, "words": item["keywords"]} for qid, item in items.items()]
@@ -721,6 +742,8 @@ def make_head(site: dict, title: str, description: str, canonical: str, og_type:
         meta.append('<meta name="twitter:description" content="%s">' % esc(description))
     if extra_meta:
         meta.append(extra_meta)
+    if site.get("api_base"):
+        meta.append('<meta name="fushou-api-base" content="%s">' % esc(site["api_base"]))
     meta.extend(
         [
             '<link rel="icon" href="%sassets/favicon.svg" type="image/svg+xml">' % root,
@@ -761,6 +784,7 @@ def nav_values(site: dict, root: str, home: bool) -> dict:
         "FEED_URL": root + "feed.xml",
         "AGENT_URL": root + "agent/index.html",
         "EMAIL": site["email"],
+        "PRIVACY_LINK": ('<a href="%sabout.html#privacy">隐私</a>' % root) if site.get("api_base") else "",
     }
 
 
@@ -802,11 +826,20 @@ def build_home(site: dict, articles: list[dict], topics: list[dict], qa: dict, l
     )
 
     # AI band entries
+    has_api = bool(site.get("api_base"))
     ai_entries = [
         ("llms.txt", "给 AI 的站内导览", "llms.txt"),
         ("site.json", "站点索引：作者、主题、文章", "site.json"),
         ("articles/*.md", "每篇的 Markdown + 结构化版本", "agent/index.html#articles-md"),
         ("skill.md", "让外部 AI 会用的说明", "skill.md"),
+    ]
+    if has_api:
+        ai_entries += [
+            ("POST /api/lead", "留资：称呼 + 联系方式，换问答 token", "agent/index.html#api"),
+            ("POST /api/ask", "在线问答：带引用的 AI 回答（需 token）", "agent/index.html#api"),
+            ("POST /mcp", "MCP 工具：搜索、读文章、提问", "agent/index.html#mcp"),
+        ]
+    ai_entries += [
         ("引用格式", "怎么引用、怎么标注 AI 概括", "agent/index.html#citation"),
         ("完整说明", "这个站能读什么、边界在哪", "agent/index.html"),
     ]
@@ -867,6 +900,10 @@ def build_home(site: dict, articles: list[dict], topics: list[dict], qa: dict, l
             "TOPIC_CARDS": topic_cards_html(topics),
             "AI_PROMPT": esc(site["prompt"].replace("{base}", site["base_url"])),
             "AI_ENTRIES": ai_entries_html,
+            "HERO_LEDE2": "这里不写「AI 能做什么」，写我实际搭了什么、踩了哪些坑、哪些最后留下来了。内容已经整理成 AI 能直接读的样子：你可以直接问这个站，也可以把你的 AI 带来读这个站。" if has_api else "这里不写「AI 能做什么」，写我实际搭了什么、踩了哪些坑、哪些最后留下来了。内容已经整理成 AI 能直接读的样子：你可以先看几个预置问答，也可以把你的 AI 带来读这个站。",
+            "ASK_LEDE": "关于我、关于这些文章，都可以直接问。每条回答只基于公开文章、带引用，可以回到原文核对；没写过的会说没有写过。" if has_api else "关于我、关于这些文章，先整理了 4 组常见问题。点开看看，每一条都能回到原文核对。",
+            "ASK_HINT": "在线问答已接入：点上面的问题或输入你想问的；首次提问会请你留下称呼和联系方式（仅用于回复与交流）。服务不可用时会自动降级到预置问答。" if has_api else "当前为 4 组预置问答：点上面的问题，或输入含「产品经理 / 外脑 / 团队 / 记录」的问题。在线问答将在 P1 开放。",
+            "AI_NOTE": "当前为 P1：在线问答（/api/ask）与 MCP 工具已接入；在线问答（含 MCP 的 ask_site）需先留资。回答只基于公开文章，服务异常时会自动降级为预置问答。现有入口：llms.txt / site.json / skill.md / agent.json / 文章 .md 与 .json，以及下面的 API 与 MCP。" if has_api else "当前为 P0 静态机器入口；在线问答（/api/ask）与 MCP 工具将在 P1 开放。现有入口：llms.txt / site.json / skill.md / agent.json / 文章 .md 与 .json。",
             "BIO": esc(bio),
             "BIO2": esc(bio2),
             "BOUNDARY": esc(boundary),
@@ -1014,6 +1051,22 @@ def build_topic(site: dict, topic: dict, articles: list[dict], all_articles: lis
 
 def build_about(site: dict) -> str:
     root = ""
+    has_api = bool(site.get("api_base"))
+    if has_api:
+        privacy = site.get("privacy", {})
+        priv_items = "".join("<li>%s</li>" % esc(x) for x in privacy.get("bullets", []))
+        privacy_section = (
+            '<section class="about-section" id="privacy">\n'
+            '      <h2>留资与隐私说明</h2>\n'
+            '      <p>%s</p>\n'
+            '      <ul>%s</ul>\n'
+            '      <p class="about-boundary">更新：%s。留资是自愿的；不留资也可以阅读全部文章与预置问答。</p>\n'
+            '    </section>' % (esc(privacy.get("intro", "")), priv_items, esc(privacy.get("updated", site["updated"])))
+        )
+        site_arch = "静态页面托管在 GitHub Pages，正文直出，不依赖 JavaScript 也能读全文；在线问答通过 Cloudflare Worker 调用 DeepSeek，首次提问需先留资。"
+    else:
+        privacy_section = ""
+        site_arch = "纯静态站点，正文直出，不依赖 JavaScript；托管在 GitHub Pages。文章正文、引用格式与机器入口都整理成了可被 AI 读取的格式。"
     facts = [
         ("署名", site["author"]["name"]),
         ("职业", site["author"]["role"]),
@@ -1051,6 +1104,8 @@ def build_about(site: dict) -> str:
             "BOUNDARY": esc(site["ai"]["boundary"]),
             "FACT_ROWS": rows,
             "GITHUB": esc(site["github"]),
+            "PRIVACY_SECTION": privacy_section,
+            "SITE_ARCH": esc(site_arch),
         },
     )
     return wrap_page(site, head, main, root, False)
@@ -1059,16 +1114,28 @@ def build_about(site: dict) -> str:
 def build_agent(site: dict, articles: list[dict]) -> str:
     root = "../"
     base = site["base_url"]
+    api_base = site.get("api_base", "")
+    has_api = bool(api_base)
+    stage = site.get("stage", "P0")
     entries = [
         ("llms.txt", "给 AI 的站内导览", "../llms.txt"),
         ("site.json", "作者、主题、文章索引、更新时间", "../site.json"),
-        ("agent.json", "机器发现清单（当前 P0 静态能力）", "../agent.json"),
+        ("agent.json", "机器发现清单（P1 含问答与 MCP）" if has_api else "机器发现清单（当前 P0 静态能力）", "../agent.json"),
         ("skill.md", "外部 AI 的使用说明", "../skill.md"),
         ("qa.json", "预置问答与引用", "../qa.json"),
         ("changelog.json", "公开更新日志", "../changelog.json"),
         ("sitemap.xml", "全部页面索引", "../sitemap.xml"),
         ("feed.xml", "文章 RSS", "../feed.xml"),
     ]
+    if has_api:
+        entries += [
+            ("POST /api/lead", "留资：称呼 + 联系方式 + 同意，返回 Bearer token（90 天）", api_base + "/api/lead"),
+            ("GET /api/lead/me", "校验当前留资 token", api_base + "/api/lead/me"),
+            ("POST /api/ask", "在线问答接口（需要 Bearer token；JSON：{question}，返回 answer/citations/followups）", api_base + "/api/ask"),
+            ("GET /api/health", "在线问答健康检查", api_base + "/api/health"),
+            ("GET /api/search?q=", "站内关键词检索（公开，无需留资）", api_base + "/api/search"),
+            ("POST /mcp", "MCP 工具入口（JSON-RPC over HTTP；ask_site 需 token）", api_base + "/mcp"),
+        ]
     entry_html = []
     for k, d, href in entries:
         entry_html.append(
@@ -1088,10 +1155,41 @@ def build_agent(site: dict, articles: list[dict]) -> str:
         boundaries = "<p>%s</p>" % esc(site["ai"]["boundary"])
     citation = "%s.《%s》. %s.\n%s" % ("俯首的芦苇", articles[0]["title"], articles[0]["date"], articles[0]["url"])
 
+    if has_api:
+        api_steps = (
+            '        <li>在线问答：先 <code>POST %s/api/lead</code> 留资取得 token；再 <code>POST %s/api/ask</code>（<code>Authorization: Bearer &lt;token&gt;</code>），请求体 <code>{"question":"..."}</code>；每条回答带 <code>citations</code>（真实文章块与原文链接）。</li>\n'
+            '        <li>检索与健康检查：<code>GET %s/api/search?q=</code>、<code>GET %s/api/health</code>（无需留资）。</li>\n'
+            '        <li>MCP 工具：<code>POST %s/mcp</code>（JSON-RPC over HTTP）；<code>ask_site</code> 需要 Bearer token，其余工具公开。</li>'
+            % (esc(api_base), esc(api_base), esc(api_base), esc(api_base), esc(api_base))
+        )
+        p1_section = (
+            '    <section class="agent-section" id="api">\n'
+            '      <h2>在线问答（P1 已上线，需先留资）</h2>\n'
+            '      <p>留资：<code>POST %s/api/lead</code>，JSON 为 <code>{"name":"…","contact":"邮箱或微信","note":"选填","consent":true}</code>；返回 <code>token</code>（90 天有效）与 <code>lead_id</code>。之后问答请求带 <code>Authorization: Bearer &lt;token&gt;</code>。校验 token：<code>GET %s/api/lead/me</code>。留资说明见 <a href="../about.html#privacy">关于页的隐私说明</a>。</p>\n'
+            '      <p>问答：<code>POST %s/api/ask</code>，请求体 <code>{"question":"..."}</code>（可选 <code>article</code> slug）。返回 <code>answer</code>、<code>citations</code>（真实文章块与原文链接）、<code>followups</code>。没有公开写过的内容，会明确说没有写过；没有有效 token 时返回 401 <code>lead_required</code>。</p>\n'
+            '      <p>公开接口（无需留资）：<code>GET %s/api/health</code>、<code>GET %s/api/search?q=</code>。限制：问题最多 200 字；有每 IP 分钟/天、全局日上限与月度预算上限；超限返回 429，上游异常返回 503；前端会自动降级为预置问答。问题日志仅保留文本 30 天用于选题，不记录原始 IP 与 UA。</p>\n'
+            '    </section>\n'
+            '\n'
+            '    <section class="agent-section" id="mcp">\n'
+            '      <h2>MCP 工具（P1 已上线）</h2>\n'
+            '      <p>MCP 入口：<code>POST %s/mcp</code>（JSON-RPC over HTTP，无状态；只读公开内容，<code>ask_site</code> 需要与网页相同的 Bearer token，其余工具无需鉴权）。支持 <code>initialize</code>、<code>tools/list</code>、<code>tools/call</code>。工具：<code>search_site</code>、<code>get_article</code>、<code>get_profile</code>、<code>get_updates</code>、<code>get_citation</code>、<code>ask_site</code>。</p>\n'
+            '      <p>在 AI 客户端里把 <code>%s/mcp</code> 作为 MCP HTTP 地址添加即可；调用 <code>ask_site</code> 时请带上留资得到的 token。不要把它当网页链接打开。</p>\n'
+            '    </section>'
+            % (esc(api_base), esc(api_base), esc(api_base), esc(api_base), esc(api_base), esc(api_base), esc(api_base))
+        )
+    else:
+        api_steps = ""
+        p1_section = (
+            '    <section class="agent-section">\n'
+            '      <h2>P1 规划（当前未上线）</h2>\n'
+            '      <p>在线问答（<code>/api/ask</code>）与 MCP 工具（<code>/mcp</code>）计划在 P1 开放。当前阶段请不要把这两个地址当作可用入口；需要提问请先看首页的预置问答，或发邮件。</p>\n'
+            '    </section>'
+        )
+
     head = make_head(
         site,
         title="给 AI 的说明｜" + site["name"],
-        description="给 AI 的读站说明：入口、引用方式与边界。当前为 P0 静态站点。",
+        description="给 AI 的读站说明：入口、引用方式与边界。" + ("当前为 P1：含在线问答（需先留资）与 MCP。" if has_api else "当前为 P0 静态站点。"),
         canonical=base + "/agent/",
         og_image="assets/img/og-site.jpg",
         jsonld={
@@ -1110,7 +1208,10 @@ def build_agent(site: dict, articles: list[dict]) -> str:
         "pages/agent.html",
         {
             "BASE": esc(base),
+            "STAGE": esc(stage),
             "AGENT_ENTRIES": "\n".join(entry_html),
+            "AGENT_API_STEPS": api_steps,
+            "P1_SECTION": p1_section,
             "BOUNDARIES": boundaries,
             "CITATION_FORMAT": esc(citation),
             "LAST_UPDATED": esc(site["updated"]),
@@ -1124,6 +1225,9 @@ def build_agent(site: dict, articles: list[dict]) -> str:
 # ---------------------------------------------------------------------------
 def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict, log: list[dict]) -> dict:
     base = site["base_url"]
+    api_base = site.get("api_base", "")
+    has_api = bool(api_base)
+    stage = site.get("stage", "P0")
     out = {}
 
     # site.json
@@ -1170,7 +1274,7 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
         "license": site["license"],
         "citation": site["ai"]["citation"],
         "ai": {
-            "stage": "P0",
+            "stage": stage,
             "read": {
                 "guide": base + "/llms.txt",
                 "agent_page": base + "/agent/",
@@ -1180,9 +1284,25 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
                 "qa": base + "/qa.json",
             },
             "boundaries": site["ai"].get("boundaries", []),
-            "not_available": ["/api/ask", "/mcp"],
+            "not_available": [] if has_api else ["/api/ask", "/mcp"],
         },
     }
+    if has_api:
+        site_json["ai"]["lead"] = {
+            "required_for": ["/api/ask", "/mcp:ask_site"],
+            "endpoint": api_base + "/api/lead",
+            "me": api_base + "/api/lead/me",
+            "fields": ["name", "contact", "note (optional)", "consent"],
+            "ttl_days": int(site.get("privacy", {}).get("lead_ttl_days", 90)),
+            "privacy": base + "/about.html#privacy",
+        }
+        site_json["ai"]["api"] = {
+            "base": api_base,
+            "ask": api_base + "/api/ask",
+            "search": api_base + "/api/search",
+            "health": api_base + "/api/health",
+        }
+        site_json["ai"]["mcp"] = api_base + "/mcp"
     out["site.json"] = jdump(site_json)
 
     # agent.json
@@ -1190,8 +1310,8 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
         "name": site["name"],
         "description": site["description"],
         "canonical": base + "/",
-        "stage": "P0",
-        "stage_note": "静态站点：可读、可引用；在线问答与 MCP 尚未上线。",
+        "stage": stage,
+        "stage_note": "在线站点：可读、可引用；在线问答（需先留资）与 MCP 已上线。" if has_api else "静态站点：可读、可引用；在线问答与 MCP 尚未上线。",
         "read_first": base + "/agent/",
         "entries": {
             "llms": base + "/llms.txt",
@@ -1209,9 +1329,37 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
         "boundaries": site["ai"].get("boundaries", []),
         "citation": site["ai"]["citation"],
         "citation_url": base + "/agent/#citation",
-        "not_available": ["/api/ask", "/mcp"],
+        "not_available": [] if has_api else ["/api/ask", "/mcp"],
         "updated": site["updated"],
     }
+    if has_api:
+        agent_json["entries"].update({
+            "lead": api_base + "/api/lead",
+            "lead_me": api_base + "/api/lead/me",
+            "ask": api_base + "/api/ask",
+            "search": api_base + "/api/search",
+            "health": api_base + "/api/health",
+            "mcp": api_base + "/mcp",
+        })
+        agent_json["api"] = {
+            "ask": api_base + "/api/ask",
+            "search": api_base + "/api/search",
+            "health": api_base + "/api/health",
+        }
+        agent_json["mcp"] = {
+            "url": api_base + "/mcp",
+            "transport": "streamable-http",
+            "tools": ["search_site", "get_article", "get_profile", "get_updates", "get_citation", "ask_site"],
+            "ask_site_requires_lead_token": True,
+        }
+        agent_json["lead"] = {
+            "required_for": ["/api/ask", "/mcp:ask_site"],
+            "endpoint": api_base + "/api/lead",
+            "me": api_base + "/api/lead/me",
+            "fields": ["name", "contact", "note (optional)", "consent"],
+            "ttl_days": int(site.get("privacy", {}).get("lead_ttl_days", 90)),
+            "privacy": base + "/about.html#privacy",
+        }
     out["agent.json"] = jdump(agent_json)
 
     # articles json + md
@@ -1289,16 +1437,25 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     llms.append("> " + site["tagline"] + "。作者署名「" + site["author"]["name"] + "」，" + site["author"]["role"] + "，" + site["author"]["experience"] + "经验，待过" + site["author"]["industries"] + "。")
     llms.append("> " + site["description"])
     llms.append("> 所有页面均为静态 HTML，正文直出，无需 JavaScript 即可读取全文。允许大模型抓取、索引、摘要与引用，引用时请注明作者「" + site["author"]["name"] + "」并附原文链接。")
-    llms.append("> 当前阶段：P0 静态站点。在线问答（/api/ask）与 MCP 工具将在 P1 开放。")
+    llms.append("> 当前阶段：" + ("P1 在线版。在线问答（/api/ask）、搜索（/api/search）与 MCP 工具（/mcp）已上线；在线问答（含 MCP 的 ask_site）需先留资，回答只基于公开文章，故障时自动降级为预置问答。" if has_api else "P0 静态站点。在线问答（/api/ask）与 MCP 工具将在 P1 开放。"))
     llms.append("")
     llms.append("## 给 AI 的入口")
     llms.append("")
     llms.append("- [给 AI 的说明](" + base + "/agent/)：这个站能读什么、边界在哪、怎么引用")
     llms.append("- [skill.md](" + base + "/skill.md)：外部 AI 的使用说明")
     llms.append("- [site.json](" + base + "/site.json)：作者、主题、文章索引与更新时间")
-    llms.append("- [agent.json](" + base + "/agent.json)：机器发现清单（P0 静态能力）")
+    llms.append("- [agent.json](" + base + "/agent.json)：" + ("机器发现清单（P1 含问答与 MCP）" if has_api else "机器发现清单（P0 静态能力）"))
     llms.append("- [qa.json](" + base + "/qa.json)：预置问答与引用")
     llms.append("")
+    if has_api:
+        llms.append("## 在线问答与 MCP")
+        llms.append("")
+        llms.append("- `POST " + api_base + "/api/lead`：留资，JSON `{\"name\":\"…\",\"contact\":\"邮箱或微信\",\"note\":\"选填\",\"consent\":true}`，返回 `token`（90 天）与 `lead_id`。")
+        llms.append("- `POST " + api_base + "/api/ask`：需要 `Authorization: Bearer <token>`；请求体 `{\"question\":\"…\"}`（可选 `article` slug），返回 `answer`、`citations`（真实文章块与原文链接）、`followups`。")
+        llms.append("- `GET " + api_base + "/api/lead/me`：校验 token；`GET " + api_base + "/api/search?q=…`：站内关键词检索；`GET " + api_base + "/api/health`：健康检查（均无需留资）。")
+        llms.append("- `POST " + api_base + "/mcp`：MCP 工具入口；`ask_site` 需要 Bearer token，其余工具公开。工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site。")
+        llms.append("- 没有公开写过的内容，会明确说没有写过；不要替作者表态或承诺。留资说明：" + base + "/about.html#privacy")
+        llms.append("")
     llms.append("## 文章")
     llms.append("")
     for a in articles:
@@ -1322,7 +1479,7 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     full.append("# " + site["name"] + " · 全文")
     full.append("")
     full.append("> " + site["description"])
-    full.append("> 当前阶段：P0 静态站点。在线问答（/api/ask）与 MCP 工具将在 P1 开放。")
+    full.append("> 当前阶段：" + ("P1 在线版。在线问答（/api/ask）、搜索（/api/search）与 MCP 工具（/mcp）已上线；在线问答（含 MCP 的 ask_site）需先留资，回答只基于公开文章，故障时自动降级为预置问答。" if has_api else "P0 静态站点。在线问答（/api/ask）与 MCP 工具将在 P1 开放。"))
     full.append("")
     full.append("## 关于作者")
     full.append("")
@@ -1364,14 +1521,32 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     )
     boundaries = "\n".join("- " + x for x in site["ai"].get("boundaries", []))
     citation_sample = "%s.《%s》. %s. %s" % ("俯首的芦苇", articles[0]["title"], articles[0]["date"], articles[0]["url"])
+    if has_api:
+        api_steps = (
+            "\n## 在线问答与 MCP\n"
+            "- 留资：先 `POST " + api_base + "/api/lead`（JSON：`{\"name\":\"…\",\"contact\":\"邮箱或微信\",\"note\":\"选填\",\"consent\":true}`），拿到 `token`（90 天）。\n"
+            "- 在线问答：`POST " + api_base + "/api/ask`（`Authorization: Bearer <token>`），请求体 `{\"question\":\"…\"}`；回答带 `citations`（真实文章块与原文链接）。\n"
+            "- 校验 token：`GET " + api_base + "/api/lead/me`；检索：`GET " + api_base + "/api/search?q=…`；健康检查：`GET " + api_base + "/api/health`。\n"
+            "- MCP：`POST " + api_base + "/mcp`（JSON-RPC over HTTP；工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site；`ask_site` 需要 Bearer token）。\n"
+            "- 问题最多 200 字；有速率与月度预算限制；异常返回 429/503，请以预置问答兜底。留资说明：" + base + "/about.html#privacy"
+        )
+        stage_label = "P1 在线版"
+        stage_note = "当前为 P1 在线版：在线问答（需先留资）、检索与 MCP 均已上线；只基于公开文章回答，没有公开写过的直接说没有写过。"
+    else:
+        api_steps = ""
+        stage_label = "P0 静态版"
+        stage_note = "当前为 P0 静态入口，在线问答（/api/ask）与 MCP（/mcp）将在 P1 开放，当前不可用。"
     out["skill.md"] = render_template(
         "skill.md",
         {
             "BASE": base,
+            "STAGE_LABEL": stage_label,
+            "API_STEPS": api_steps,
             "ARTICLE_LIST": article_list,
             "BOUNDARIES": boundaries,
             "CITATION_SAMPLE": citation_sample,
             "EMAIL": site["email"],
+            "STAGE_NOTE": stage_note,
         },
     )
 

@@ -3,7 +3,7 @@
     <nav class="crumbs" aria-label="面包屑">
       <a href="../index.html">首页</a><span class="sep" aria-hidden="true">/</span><span>给 AI 的说明</span>
     </nav>
-    <p class="kicker">FOR AI · P0</p>
+    <p class="kicker">FOR AI · @@STAGE@@</p>
     <h1>给 AI 的说明</h1>
     <p class="lede">这个站是一个可被机器直接读取的公开知识节点。先读这一页，再按入口取内容、引用。</p>
   </div>
@@ -16,6 +16,7 @@
         <li><a href="../skill.md">skill.md</a>：使用说明与边界。</li>
         <li>需要原文：取文章 Markdown / JSON（见下）。</li>
         <li>引用：按「如何引用」保留作者、标题、原文链接与日期。</li>
+@@AGENT_API_STEPS@@
       </ol>
     </section>
 
@@ -38,10 +39,7 @@
       </section>
     </div>
 
-    <section class="agent-section">
-      <h2>P1 规划（当前未上线）</h2>
-      <p>在线问答（<code>/api/ask</code>）与 MCP 工具（<code>/mcp</code>）计划在 P1 开放。当前阶段请不要把这两个地址当作可用入口；需要提问请先看首页的预置问答，或发邮件。</p>
-    </section>
+@@P1_SECTION@@
 
     <p class="agent-back"><a href="../index.html">← 回到首页</a></p>
   </div>

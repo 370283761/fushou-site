@@ -2396,3 +2396,84 @@ pre.code {
   .site-header { display: none !important; }
   .article-page { padding: 0; }
 }
+
+
+/* ---------- P1 留资门槛 ---------- */
+.lead-status {
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--ink-4);
+}
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent-2);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.lead-gate { padding-top: 2px; }
+.lead-note {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+.lead-q {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.lead-form { display: flex; flex-direction: column; gap: 12px; }
+.lead-field { display: flex; flex-direction: column; gap: 5px; }
+.lead-field label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--ink-3);
+}
+.lead-field input[type="text"] {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.lead-field input[type="text"]:focus {
+  outline: none;
+  border-color: var(--ink-3);
+  box-shadow: 0 0 0 3px rgba(138, 90, 59, 0.14);
+}
+.lead-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.lead-consent input { margin-top: 3px; flex: 0 0 auto; }
+.lead-consent a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
+.lead-error { margin: 0; color: #a33a2c; font-size: 12px; line-height: 1.6; }
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
+.lead-field .req { color: var(--accent-2); }
+.lead-field .opt { color: var(--ink-4); font-weight: 400; }
+@media (max-width: 760px) {
+  .lead-actions .btn { flex: 1 1 auto; }
+  .lead-field input[type="text"] { height: 48px; font-size: 16px; }
+  .lead-gate .answer-meta { line-height: 1.7; }
+}

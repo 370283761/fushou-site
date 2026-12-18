@@ -1,7 +1,7 @@
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="wrap">
     <div class="status-line">
-      <span class="status"><span class="dot" aria-hidden="true"></span>站点在线</span>
+      <span class="status"><span class="dot" aria-hidden="true"></span><span id="status-label">站点在线</span></span>
       <span class="sep" aria-hidden="true">/</span>
       <span>最近更新 @@LAST_UPDATED@@</span>
       <span class="sep" aria-hidden="true">/</span>
@@ -10,7 +10,7 @@
     <p class="eyebrow">俯首的芦苇 · 公开知识节点</p>
     <h1 id="hero-title">我用 AI，然后记下它到底有没有用。</h1>
     <p class="lede">产品经理，十几年经验，待过零售、SaaS、广告。AI 这件事我不太相信演示，只相信自己跑过一遍的东西。</p>
-    <p class="lede">这里不写「AI 能做什么」，写我实际搭了什么、踩了哪些坑、哪些最后留下来了。内容已经整理成 AI 能直接读的样子：你可以先看几个预置问答，也可以把你的 AI 带来读这个站。</p>
+    <p class="lede">@@HERO_LEDE2@@</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="#ask">问这个站 <span class="arrow" aria-hidden="true">→</span></a>
       <a class="btn btn-ghost" href="#ai">给 AI 的入口 <span class="arrow" aria-hidden="true">↗</span></a>
@@ -23,16 +23,16 @@
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-title"><span class="sec-num">01</span><h2 id="ask-title">问这个站</h2></div>
-      <span class="sec-note">预置问答 · 由作者整理</span>
+      <span class="sec-note" id="ask-note-label">预置问答 · 由作者整理</span>
     </div>
 
     <div class="ask-panel">
       <div class="ask-bar">
-        <span class="live"><span class="dot" aria-hidden="true"></span>预置问答</span>
+        <span class="live"><span class="dot" aria-hidden="true"></span><span id="ask-mode-label">预置问答</span></span>
         <span class="ask-bar-note">基于 @@ARTICLE_COUNT@@ 篇公开文章 · 回答带引用、可核对</span>
       </div>
       <div class="ask-body">
-        <p class="ask-lede">关于我、关于这些文章，先整理了 4 组常见问题。点开看看，每一条都能回到原文核对。</p>
+        <p class="ask-lede">@@ASK_LEDE@@</p>
 
         <div class="chips" role="group" aria-label="推荐问题">
 @@QA_CHIPS@@
@@ -43,7 +43,8 @@
           <input id="ask-input" name="q" type="text" placeholder="问点什么，比如：你的外脑是怎么搭的？" maxlength="120" enterkeyhint="send">
           <button class="ask-submit" type="submit">问 <span class="arrow" aria-hidden="true">→</span></button>
         </form>
-        <p class="ask-hint">当前为 4 组预置问答：点上面的问题，或输入含「产品经理 / 外脑 / 团队 / 记录」的问题。在线问答将在 P1 开放。</p>
+        <p class="ask-hint" id="ask-hint">@@ASK_HINT@@</p>
+        <p class="lead-status" id="lead-status" hidden></p>
 
         <div class="answer" id="answer" aria-live="polite" aria-atomic="true">
 @@QA_DEFAULT@@
@@ -131,7 +132,7 @@
           <p id="ai-prompt">@@AI_PROMPT@@</p>
           <button class="btn-copy" type="button" id="copy-prompt">复制这段</button>
         </div>
-        <p class="ai-note">当前为 P0 静态机器入口；在线问答（/api/ask）与 MCP 工具将在 P1 开放。现有入口：llms.txt / site.json / skill.md / agent.json / 文章 .md 与 .json。</p>
+        <p class="ai-note" id="ai-note">@@AI_NOTE@@</p>
       </div>
 
       <div class="ai-list" role="group" aria-label="机器入口">

@@ -1,10 +1,11 @@
 # 俯首的芦苇 · 个人网站
 
-一个产品经理的 AI 使用记录。纯静态站点：没有前端框架、没有运行时、没有 CDN；正文直接写在 HTML 里，不用 JavaScript 也能读全文。
+一个产品经理的 AI 使用记录。静态页面没有前端框架、没有运行时、没有 CDN；正文直接写在 HTML 里，不用 JavaScript 也能读全文。
 
-当前为 **P0 · 静态 AI Native 底座**：内容以 TOML + Markdown 为单源，由 `tools/build.py` 生成页面、机器文件与引用数据；「问这个站」目前是作者整理的 **4 组预置问答**，在线问答（`/api/ask`）与 MCP 工具计划在 P1 开放。
+当前仓库在 **P1 · 在线问答（本地开发完成，待部署到 Cloudflare）**：内容以 TOML + Markdown 为单源，由 `tools/build.py` 生成页面、机器文件与引用数据；「问这个站」在 P0 的 **4 组预置问答**之上接入 DeepSeek 真实问答，并使用 **留资门槛**（先留称呼与联系方式，才能在线聊天）。线上 `main` 目前仍是 P0，P1 部署后更新本段。
 
-线上地址：**https://370283761.github.io/fushou-site/**
+线上地址：**https://370283761.github.io/fushou-site/**（P0）  
+P1 后端目录：`api/`（Cloudflare Worker；本地见下）
 
 ## 为什么这样搭
 
@@ -15,13 +16,14 @@
 - **引用可核对**：文章段落/小节有稳定 id（`p-1`、`s-1`、`ul-1`…）；预置问答的每条引用都指向真实文章块，构建期检查引文能否在原文中找到。
 - **机器友好**：每篇文章都有 `.md` 与 `.json`；提供 `site.json`、`agent.json`、`skill.md`、`llms.txt`、`llms-full.txt`、`qa.json`、`changelog.json`；`/agent/` 是给人看的「给 AI 的说明」。
 - **无框架、无构建依赖**：构建器只用 Python 3.11+ 标准库；生成的站点是纯 HTML/CSS/JS，落在 GitHub Pages 上。
-- **诚实标注阶段**：P0 只写「站点在线 / 预置问答」；不把 P1 才有的在线问答、MCP 或自动巡检写成已上线。
+- **诚实标注阶段**：P0 只写「站点在线 / 预置问答」；P1 构建后写「Agent 在线 / 在线问答」，API 异常时自动降级为预置问答并标注「预置问答（降级）」。不写自动巡检等未实现能力。
+- **留资门槛（P1）**：只有真实模型问答（网页 `/api/ask`、MCP 的 `ask_site`）需要先留资；文章、预置问答、检索、MCP 只读工具都不需要。留资字段最小化：称呼、联系方式（邮箱或微信）、选填「想聊什么」、同意；留资和服务端日志均不保存原始 IP/UA。
 
 ## 目录结构
 
 ```
 content/                     内容源（改这里）
-├── site.toml                站点信息、base_url、作者、AI 边界、Now、预置问答兜底
+├── site.toml                站点信息、base_url、api_base、作者、AI 边界、Now、预置问答兜底、留资与隐私说明
 ├── topics.toml              3 个主题
 ├── articles/*.md            4 篇文章（TOML frontmatter + 受限 Markdown）
 ├── qa.toml                  4 组预置问答与引用
@@ -29,20 +31,30 @@ content/                     内容源（改这里）
 templates/                   页面模板（base / partials / pages / skill.md）
 tools/
 ├── build.py                生成页面与机器文件
-└── verify.py               本地静态校验 + 线上校验（--live）
+├── verify.py               本地静态校验 + 线上校验（--live）
+└── leads.py                作者查看/删除留资（调 Worker 的 admin 接口）
+api/                         P1 Worker（Cloudflare Workers）
+├── wrangler.toml            路由/变量/KV 绑定；部署前填真实 KV id
+├── src/                     index / ask / leads / auth / corpus / prompt / citations / search / mcp / store
+├── test/                    API 单元测试（node --test）
+├── .dev.vars                本地密钥（已忽略，不要提交）
+└── README.md                本地开发与上线步骤
 tests/
 ├── test_build.py           构建器单元测试
-└── fixtures/legacy-articles.json   现有 4 篇正文/要点的文本基线
+├── fixtures/legacy-articles.json   现有 4 篇正文/要点的文本基线
+├── golden/                 20 题黄金集（questions.json + run.py）
+├── mcp/check.py            MCP 协议与工具检查
+└── lead/check.py           留资门槛、作者接口、删除失效检查
 assets/
 ├── style.css               全站样式
-├── app.js                  首页问答/引用/筛选/复制；文章页复制引用
+├── app.js                  首页问答/引用/筛选/复制/留资门槛；文章页复制引用
 ├── wechat-qr.png           公众号二维码
 ├── favicon.svg
 └── img/                    封面与文章配图
 articles/                   生成：文章页 + 每篇 .md/.json
 topics/                     生成：3 个主题页
 agent/index.html            生成：「给 AI 的说明」
-index.html / about.html     生成：首页 / 关于
+index.html / about.html     生成：首页 / 关于（含留资与隐私说明）
 site.json, agent.json, qa.json, changelog.json,
 llms.txt, llms-full.txt, skill.md, sitemap.xml, feed.xml   生成：机器文件
 AGENTS.md                   给维护站点的 AI / 开发者的契约
@@ -124,8 +136,14 @@ cover_alt = "封面图 alt"
 ## 验证
 
 ```bash
-python3 tools/verify.py           # 本地：链接/锚点/JSON/JSON-LD/XML/引用/正文基线/诚实性文案
-python3 tools/verify.py --live    # 部署后线上核验（按 content/site.toml 的 base_url）
+python3 tools/verify.py           # 本地：链接/锚点/JSON/JSON-LD/XML/引用/正文基线/诚实性文案/留资说明
+python3 tools/verify.py --live    # 部署后线上核验（按 content/site.toml 的 base_url；P1 还会检查 Worker /api/health）
+
+python3 tests/lead/check.py       # 留资门槛：无 token 拒绝、留资后可问、后台查看/删除、删除后失效
+python3 tests/golden/run.py       # 20 题黄金集（自动留资拿 token；调用真实模型）
+python3 tests/mcp/check.py        # MCP 协议与工具（ask_site 无 token 被拒）
+(cd api && node --test test/*.test.mjs)   # API 单测（auth / leads / citations / prompt / search / store）
+python3 tools/leads.py list       # 作者查看留资（本地自动读 api/.dev.vars 的 ADMIN_TOKEN）
 ```
 
 `verify.py` 当前检查：
@@ -136,13 +154,27 @@ python3 tools/verify.py --live    # 部署后线上核验（按 content/site.tom
 4. 每条预置问答的引用能定位到真实文章块，`quote` 在块文本中，段落里的 `[n]` 有对应 citation；
 5. `llms.txt` / `llms-full.txt` 的站内链接存在；`sitemap.xml` 的 URL 与文件对应；`feed.xml` 4 条；
 6. P0 页面不含「值守中 / Agent 在线 / 巡检 13/13 / 0 断链」等未实现能力文案；
-7. 无残留占位符；`robots.txt` 的 Sitemap 与 `base_url` 一致。
+7. 无残留占位符；`robots.txt` 的 Sitemap 与 `base_url` 一致；
+8. P1 构建：`api_base` 元数据与 `site.json`/`agent.json`/`/agent/` 一致；`about.html` 含留资与隐私说明；前端含留资门槛；`assets/app.js` 含留资交互；`api/` 必需文件存在。
 
-`--live` 会从线上 sitemap 拉全部 URL，并核验机器文件 200、JSON 可解析、`.md` 不是作为 HTML 返回等。
+`--live` 会从线上 sitemap 拉全部 URL，并核验机器文件 200、JSON 可解析、`.md` 不是作为 HTML 返回等；P1 还会请求 `site.json` 里的 `ai.api.health`。
 
 ## 部署
 
+### P0 静态站
+
 托管在 **GitHub Pages**，源为 `main` 分支根目录。改完内容 → 构建 → 校验 → 提交并推送 `main`，约 1 分钟自动发布。
+
+### P1 在线问答 + 留资（待执行）
+
+部署 Worker 与 KV，并在 `content/site.toml` 填入 `api_base`；详细步骤、Secret、KV、验收命令见 [`api/README.md`](api/README.md)。要点：
+
+1. `cd api && npx wrangler login`；
+2. `npx wrangler kv namespace create FUSHOU_KV`，把 id 填进 `api/wrangler.toml`；
+3. `wrangler secret put DEEPSEEK_API_KEY`、`SESSION_SECRET`、`ADMIN_TOKEN`；
+4. `npx wrangler deploy` 得到 Worker URL；
+5. 把 URL 写到 `content/site.toml` 的 `api_base`，`python3 tools/build.py`、`python3 tools/verify.py`，提交并推送 `main`；
+6. 跑 `python3 tools/verify.py --live`、黄金集、MCP 检查与 `tools/leads.py list`。
 
 - 推送后跑 `python3 tools/verify.py --live` 复核。
 - 仓库根目录的 `.nojekyll` 用于避免 Jekyll 处理 `.md` 与点文件，**不要删**。
@@ -159,13 +191,20 @@ python3 set-domain.py                        # 查看当前 base_url
 
 脚本会同步 `robots.txt` 的 Sitemap 行并重跑构建；不要手改生成物。
 
-## 当前边界（P0）
+## 当前边界（P1 本地开发版）
 
-- 「问这个站」是 4 组**预置问答**，不调用模型；输入框按关键词匹配预设，匹配不到显示说明与邮箱。
-- 没有 `/api/ask`、`/mcp`、在线问答、自动巡检、自动发布；这些在 P1 / P2 计划中，当前页面均如实标注。
+- **线上 main 仍是 P0**；本分支的 P1 代码（Worker + 留资门槛 + 前端）已在本地跑通，待 Cloudflare 部署后才会改变线上行为。
+- P1 中：
+  - 文章、预置问答、`/api/search`、MCP 只读工具：公开，不需要留资；
+  - 真实模型问答（`/api/ask`、MCP `ask_site`）：必须先留资（称呼 + 邮箱/微信 + 同意），无 token 返回 401 `lead_required`；
+  - 留资保存 90 天；问题日志保存 30 天（只存问题文本等，不存原始 IP/UA）；称呼与联系方式不会发送给 DeepSeek；
+  - API/模型异常时首页自动降级回预置问答；MCP 的 `ask_site` 与网页共用留资 token；
+  - 作者通过 `ADMIN_TOKEN` 访问 `/api/admin/leads`（或 `tools/leads.py`）查看/删除留资；删除后 token 立即失效。
+- **没有自动巡检、自动发布、Cron；这些仍在 P2 计划中**。P1 不做向 AI 提问这篇文章的按钮；不做自动回复。
 - 第 4、5 篇文章不上站；本次仅覆盖现有 4 篇文章。
-- 站内 AI 只读公开文章；不读外脑私密内容，不替作者表态，不代表作者承诺。目前没有真实模型在运行，这一边界将在 P1 接入模型时继续适用。
-- 文章旧页面中的 4 篇封面：`record-and-participate` 与 `854-notes-external-brain` 的封面为本次补齐的排版封面；原有 `cover-pm-ai-builder.jpg`、`cover-ai-teams.jpg` 保留。
+- 站内 AI 只读公开文章；不读外脑私密内容，不替作者表态，不代表作者承诺。
+- 封面：`record-and-participate` 与 `854-notes-external-brain` 为排版封面；原有 `cover-pm-ai-builder.jpg`、`cover-ai-teams.jpg` 保留。
+- 开发限制：当前本机 `node`/`npx` 可能指向 Electron 包装器，Wrangler 需用真实 Node 运行（`/Users/depp/.nvm/versions/node/v24.12.0/bin/node`）；`wrangler` 的 XDG 目录与 `.dev.vars` 不要提交。
 
 ## 内容与版权
 
