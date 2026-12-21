@@ -341,10 +341,24 @@
     if (!previous || previous.problem || !previous.citations?.length ||
         !/^(那|然后|接着|后来|具体|再|继续|他|这|它|为什么|如何|怎么|能否举例|举个例子)/.test(question) ||
         /笔记|外脑|团队|管理|产品经理|录音|会议|知识库|天气|股价|另一个|换个话题/.test(question)) return body;
-    const articles = new Set(previous.citations.map(c=>c.article));
-    if (articles.size !== 1) return body;
-    body.article = previous.citations[0].article;
-    body.blocks = [...new Set(previous.citations.map(c=>c.block))].slice(0,4);
+    // A secondary reference need not erase a clear primary topic. Count each
+    // paragraph once. Without a strict majority, leave the question unscoped.
+    const byArticle = new Map();
+    let total = 0;
+    for (const {article,block} of previous.citations) {
+      if (!byArticle.has(article)) byArticle.set(article,new Set());
+      const blocks = byArticle.get(article);
+      if (!blocks.has(block)) {
+        blocks.add(block);
+        total++;
+      }
+    }
+    for (const [article,blocks] of byArticle) {
+      if (blocks.size * 2 <= total) continue;
+      body.article = article;
+      body.blocks = [...blocks].slice(0,4);
+      break;
+    }
     return body;
   }
 

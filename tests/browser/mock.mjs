@@ -22,7 +22,7 @@ function install() {
     if (state.failure) return error(...state.failure);
     if (state.timeout) throw new DOMException('Timed out','AbortError');
     if (state.hold) await new Promise(resolve=>state.release=resolve);
-    return ok({answer:'模拟回答 <i>文本</i>[1]',followups:[],citations:[{
+    return ok({answer:'模拟回答 <i>文本</i>[1]',followups:[],citations:state.citations || [{
       article:'ai-and-teams',block:'p-11',title:'带团队',quote:'节选',url:'https://invalid.test/',
     }]});
   };
@@ -112,5 +112,19 @@ export async function verifyMock({open,viewport,run,ask,answered,click,waitFor,s
   await ask('那他后来怎么做？',1);
   assert.equal(await run('scenario.asks.length'),before+1);
   assert.equal(await run('scenario.asks.at(-1).article'),undefined);
+  await click('#restart');
+  await run(`scenario.citations=[
+    {article:'ai-and-teams',block:'p-11',title:'团队',quote:'节选'},
+    ...['p-7','p-8','p-24','p-25','p-9'].map(block=>({article:'854-notes-external-brain',block,title:'笔记',quote:'节选'}))
+  ]`);
+  await ask('芦苇怎么用 AI 记笔记？',1);
+  await run('scenario.citations=[scenario.citations[0],scenario.citations[1],scenario.citations[1]]');
+  await ask('那他后来怎么做？',2);
+  assert.deepEqual(await run('scenario.asks.at(-1)'),{
+    question:'那他后来怎么做？',article:'854-notes-external-brain',blocks:['p-7','p-8','p-24','p-25']
+  });
+  await ask('然后呢？',3);
+  assert.deepEqual(await run('scenario.asks.at(-1)'),{question:'然后呢？'});
+  console.log('PASS multi-source context, four-block cap, ambiguous follow-up');
   console.log('PASS retries, throttling, service offline, abandoned request, fresh context');
 }
