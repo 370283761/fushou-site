@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>给 AI 的说明｜俯首的芦苇</title>
-<meta name="description" content="给 AI 的读站说明：入口、引用方式与边界。当前为 P1：含在线问答（需先留资）与 MCP。">
+<meta name="description" content="给 AI 的读站说明：入口、引用方式与边界。网页问答权限见健康检查，MCP 提问需完整凭证。">
 <meta name="author" content="俯首的芦苇">
 <link rel="canonical" href="https://370283761.github.io/fushou-site/agent/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -12,16 +12,16 @@
 <meta property="og:site_name" content="俯首的芦苇">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="给 AI 的说明｜俯首的芦苇">
-<meta property="og:description" content="给 AI 的读站说明：入口、引用方式与边界。当前为 P1：含在线问答（需先留资）与 MCP。">
+<meta property="og:description" content="给 AI 的读站说明：入口、引用方式与边界。网页问答权限见健康检查，MCP 提问需完整凭证。">
 <meta property="og:url" content="https://370283761.github.io/fushou-site/agent/">
 <meta property="og:image" content="https://370283761.github.io/fushou-site/assets/img/og-site.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="给 AI 的说明｜俯首的芦苇">
-<meta name="twitter:description" content="给 AI 的读站说明：入口、引用方式与边界。当前为 P1：含在线问答（需先留资）与 MCP。">
+<meta name="twitter:description" content="给 AI 的读站说明：入口、引用方式与边界。网页问答权限见健康检查，MCP 提问需完整凭证。">
 <meta name="twitter:image" content="https://370283761.github.io/fushou-site/assets/img/og-site.jpg">
 <meta name="fushou-api-base" content="https://fushou-site-api.pages.dev">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css?v=f3ed29617e64">
 <link rel="alternate" type="application/rss+xml" title="俯首的芦苇" href="https://370283761.github.io/fushou-site/feed.xml">
 <link rel="alternate" type="text/plain" title="llms.txt" href="https://370283761.github.io/fushou-site/llms.txt">
 <script type="application/ld+json">
@@ -38,26 +38,29 @@
   }
 }
 </script>
+<link rel="stylesheet" href="../assets/studio.css?v=8a4358c42de7">
 </head>
-<body>
+<body class="theme-night" id="top">
 <a class="skip-link" href="#main">跳到主要内容</a>
-<header class="site-header">
-  <div class="wrap-wide inner">
-    <a class="brand" href="../index.html" aria-label="俯首的芦苇，回到首页">俯首的芦苇<span class="brand-tag">NODE</span></a>
-    <nav class="nav" aria-label="主导航">
-      <a class="hide-mobile" href="../index.html#ask">问这个站</a>
-      <a href="../articles/index.html">文章</a>
-      <a href="../index.html#topics">主题</a>
-      <a class="hide-mobile" href="../index.html#now">现在</a>
-      <a href="../index.html#ai">给 AI</a>
-      <a href="../about.html">关于</a>
-    </nav>
-    <a class="nav-ask" href="../index.html#ask">问一下 <span class="arrow" aria-hidden="true">→</span></a>
-  </div>
+<header class="topbar">
+  <a class="brand" href="../index.html" aria-label="俯首的芦苇，回到首页">
+    <svg width="35" height="38" viewBox="0 0 38 42" fill="none" aria-hidden="true">
+      <path d="M21 38Q24 16 8 9M26 38Q25 18 34 12M17 38Q16 28 6 24M14 38Q12 34 8 32" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M14 13Q5 12 1 3Q10 4 14 13M29 21Q26 13 37 5Q36 16 29 21M13 30Q6 30 1 20Q10 21 13 30" fill="currentColor"/>
+      <circle cx="23" cy="5" r="4" fill="currentColor"/>
+    </svg>
+    <span class="brand-name">俯首的芦苇</span>
+  </a>
+  <nav class="topnav" aria-label="站点导航">
+    <a href="../index.html#works">作品</a>
+    <a href="../articles/index.html">手记</a>
+    <a href="../about.html">关于<span>芦苇</span></a>
+    <a class="nav-ask" href="../index.html#ask"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M8 2Q8 10 0 11Q8 12 8 20Q9 12 16 11Q9 10 8 2M16 0Q16 4 12 4Q16 5 16 9Q17 5 20 4Q17 4 16 0"/></svg>问 AI</a>
+  </nav>
 </header>
 
 
-<main id="main">
+<main id="main" tabindex="-1">
 <div class="wrap">
   <div class="page-head">
     <nav class="crumbs" aria-label="面包屑">
@@ -76,9 +79,7 @@
         <li><a href="../skill.md">skill.md</a>：使用说明与边界。</li>
         <li>需要原文：取文章 Markdown / JSON（见下）。</li>
         <li>引用：按「如何引用」保留作者、标题、原文链接与日期。</li>
-        <li>在线问答：先 <code>POST https://fushou-site-api.pages.dev/api/lead</code> 留资取得 token；再 <code>POST https://fushou-site-api.pages.dev/api/ask</code>（<code>Authorization: Bearer &lt;token&gt;</code>），请求体 <code>{"question":"..."}</code>；每条回答带 <code>citations</code>（真实文章块与原文链接）。</li>
-        <li>检索与健康检查：<code>GET https://fushou-site-api.pages.dev/api/search?q=</code>、<code>GET https://fushou-site-api.pages.dev/api/health</code>（无需留资）。</li>
-        <li>MCP 工具：<code>POST https://fushou-site-api.pages.dev/mcp</code>（JSON-RPC over HTTP）；<code>ask_site</code> 需要 Bearer token，其余工具公开。</li>
+        <li>网页可匿名提问，向 <code>POST https://fushou-site-api.pages.dev/api/ask</code> 发送 <code>{"question":"…"}</code>。</li>        <li>检索 <code>GET https://fushou-site-api.pages.dev/api/search?q=</code>、健康检查 <code>GET https://fushou-site-api.pages.dev/api/health</code> 和 MCP 只读工具公开。</li>
       </ol>
     </section>
 
@@ -117,15 +118,15 @@ https://370283761.github.io/fushou-site/articles/pm-ai-builder.html</pre>
     </div>
 
     <section class="agent-section" id="api">
-      <h2>在线问答（P1 已上线，需先留资）</h2>
-      <p>留资：<code>POST https://fushou-site-api.pages.dev/api/lead</code>，JSON 为 <code>{"name":"…","contact":"邮箱或微信","note":"选填","consent":true}</code>；返回 <code>token</code>（90 天有效）与 <code>lead_id</code>。之后问答请求带 <code>Authorization: Bearer &lt;token&gt;</code>。校验 token：<code>GET https://fushou-site-api.pages.dev/api/lead/me</code>。留资说明见 <a href="../about.html#privacy">关于页的隐私说明</a>。</p>
-      <p>问答：<code>POST https://fushou-site-api.pages.dev/api/ask</code>，请求体 <code>{"question":"..."}</code>（可选 <code>article</code> slug）。返回 <code>answer</code>、<code>citations</code>（真实文章块与原文链接）、<code>followups</code>。没有公开写过的内容，会明确说没有写过；没有有效 token 时返回 401 <code>lead_required</code>。</p>
-      <p>公开接口（无需留资）：<code>GET https://fushou-site-api.pages.dev/api/health</code>、<code>GET https://fushou-site-api.pages.dev/api/search?q=</code>。限制：问题最多 200 字；有每 IP 分钟/天、全局日上限与月度预算上限；超限返回 429，上游异常返回 503；前端会自动降级为预置问答。问题日志仅保留文本 30 天用于选题，不记录原始 IP 与 UA。</p>
+      <h2>在线问答（P1 已上线，网页可匿名）</h2>
+      <p>MCP 完整留资：<code>POST https://fushou-site-api.pages.dev/api/lead</code>，JSON 为 <code>{"name":"…","contact":"邮箱或微信","note":"选填","consent":true}</code>；返回 <code>token</code>（90 天有效）与 <code>lead_id</code>。之后 MCP 提问请求带 <code>Authorization: Bearer &lt;token&gt;</code>。校验 token：<code>GET https://fushou-site-api.pages.dev/api/lead/me</code>。留资说明见 <a href="../about.html#privacy">关于页的隐私说明</a>。</p>
+      <p>问答：<code>POST https://fushou-site-api.pages.dev/api/ask</code>，请求体 <code>{"question":"..."}</code>（可选 <code>article</code> slug）。返回 <code>answer</code>、<code>citations</code>（真实文章块与原文链接）、<code>followups</code>。没有公开写过的内容，会明确说没有写过；网页可以不带 token，传入失效 token 时返回 401 <code>lead_required</code>。</p>
+      <p>公开接口（无需留资）：<code>GET https://fushou-site-api.pages.dev/api/health</code>、<code>GET https://fushou-site-api.pages.dev/api/search?q=</code>。限制：问题最多 200 字；有每 IP 分钟/天、全局日上限与月度预算上限；超限返回 429，上游异常返回 503；前端会自动降级为预置问答。问题日志含文本和用量，保存 30 天，不记录原始 IP 与 UA。</p>
     </section>
 
     <section class="agent-section" id="mcp">
       <h2>MCP 工具（P1 已上线）</h2>
-      <p>MCP 入口：<code>POST https://fushou-site-api.pages.dev/mcp</code>（JSON-RPC over HTTP，无状态；只读公开内容，<code>ask_site</code> 需要与网页相同的 Bearer token，其余工具无需鉴权）。支持 <code>initialize</code>、<code>tools/list</code>、<code>tools/call</code>。工具：<code>search_site</code>、<code>get_article</code>、<code>get_profile</code>、<code>get_updates</code>、<code>get_citation</code>、<code>ask_site</code>。</p>
+      <p>MCP 入口：<code>POST https://fushou-site-api.pages.dev/mcp</code>（JSON-RPC over HTTP，无状态；只读公开内容，<code>ask_site</code> 需要完整留资的 Bearer token，网页自愿提交的凭证不可用，其余工具无需鉴权）。支持 <code>initialize</code>、<code>tools/list</code>、<code>tools/call</code>。工具：<code>search_site</code>、<code>get_article</code>、<code>get_profile</code>、<code>get_updates</code>、<code>get_citation</code>、<code>ask_site</code>。</p>
       <p>在 AI 客户端里把 <code>https://fushou-site-api.pages.dev/mcp</code> 作为 MCP HTTP 地址添加即可；调用 <code>ask_site</code> 时请带上留资得到的 token。不要把它当网页链接打开。</p>
     </section>
 
@@ -140,9 +141,9 @@ https://370283761.github.io/fushou-site/articles/pm-ai-builder.html</pre>
     <div class="foot-top">
       <span class="foot-brand">© 2026 俯首的芦苇</span>
       <span class="foot-links">
-        <a href="../articles/index.html">文章</a>
-        <a href="../index.html#topics">主题</a>
-        <a href="../index.html#ai">给 AI</a>
+        <a href="../articles/index.html">实践手记</a>
+        <a href="../articles/index.html#topics">主题</a>
+        <a href="../agent/index.html">给 AI</a>
 <a href="../about.html#privacy">隐私</a>
         <a href="../feed.xml">RSS</a>
         <a href="https://github.com/370283761/fushou-site">GitHub</a>
@@ -154,6 +155,8 @@ https://370283761.github.io/fushou-site/articles/pm-ai-builder.html</pre>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="../assets/app.js" defer></script>
+<script src="../assets/studio.js?v=00d78a027e56" defer></script>
+<script src="../assets/app.js?v=dee7a7228eeb" defer></script>
+<script src="../assets/reader.js?v=fff249fc7407" defer></script>
 </body>
 </html>

@@ -24,7 +24,7 @@
 <meta property="article:author" content="俯首的芦苇">
 <meta name="fushou-api-base" content="https://fushou-site-api.pages.dev">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css?v=f3ed29617e64">
 <link rel="alternate" type="application/rss+xml" title="俯首的芦苇" href="https://370283761.github.io/fushou-site/feed.xml">
 <link rel="alternate" type="text/plain" title="llms.txt" href="https://370283761.github.io/fushou-site/llms.txt">
 <script type="application/ld+json">
@@ -70,43 +70,47 @@
   ]
 }
 </script>
+<link rel="stylesheet" href="../assets/studio.css?v=8a4358c42de7">
 </head>
-<body>
+<body class="theme-night" id="top">
 <a class="skip-link" href="#main">跳到主要内容</a>
-<header class="site-header">
-  <div class="wrap-wide inner">
-    <a class="brand" href="../index.html" aria-label="俯首的芦苇，回到首页">俯首的芦苇<span class="brand-tag">NODE</span></a>
-    <nav class="nav" aria-label="主导航">
-      <a class="hide-mobile" href="../index.html#ask">问这个站</a>
-      <a href="../articles/index.html">文章</a>
-      <a href="../index.html#topics">主题</a>
-      <a class="hide-mobile" href="../index.html#now">现在</a>
-      <a href="../index.html#ai">给 AI</a>
-      <a href="../about.html">关于</a>
-    </nav>
-    <a class="nav-ask" href="../index.html#ask">问一下 <span class="arrow" aria-hidden="true">→</span></a>
-  </div>
+<header class="topbar">
+  <a class="brand" href="../index.html" aria-label="俯首的芦苇，回到首页">
+    <svg width="35" height="38" viewBox="0 0 38 42" fill="none" aria-hidden="true">
+      <path d="M21 38Q24 16 8 9M26 38Q25 18 34 12M17 38Q16 28 6 24M14 38Q12 34 8 32" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M14 13Q5 12 1 3Q10 4 14 13M29 21Q26 13 37 5Q36 16 29 21M13 30Q6 30 1 20Q10 21 13 30" fill="currentColor"/>
+      <circle cx="23" cy="5" r="4" fill="currentColor"/>
+    </svg>
+    <span class="brand-name">俯首的芦苇</span>
+  </a>
+  <nav class="topnav" aria-label="站点导航">
+    <a href="../index.html#works">作品</a>
+    <a href="../articles/index.html">手记</a>
+    <a href="../about.html">关于<span>芦苇</span></a>
+    <a class="nav-ask" href="../index.html#ask"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M8 2Q8 10 0 11Q8 12 8 20Q9 12 16 11Q9 10 8 2M16 0Q16 4 12 4Q16 5 16 9Q17 5 20 4Q17 4 16 0"/></svg>问 AI</a>
+  </nav>
 </header>
 
 
-<main id="main">
+<main id="main" tabindex="-1">
 <div class="wrap">
   <article class="article-page">
     <header class="article-header">
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="../index.html">首页</a><span class="sep" aria-hidden="true">/</span><a href="index.html">文章</a><span class="sep" aria-hidden="true">/</span><span>记录与参与：AI 应该替你记录，还是替你经历？</span>
+      <nav class="work-back" aria-label="阅读导航">
+        <a href="../index.html#ask" data-return>← 去首页提问</a>
+        <a href="index.html">实践手记 ↗</a>
       </nav>
+      <p class="kicker">文章 · <time datetime="2026-11-16">2026.11.16</time></p>
       <h1>记录与参与：AI 应该替你记录，还是替你经历？</h1>
       <div class="article-meta">
         <span class="author">俯首的芦苇</span>
-        <span aria-hidden="true">·</span>
-        <time datetime="2026-11-16">2026.11.16</time>
         <span aria-hidden="true">·</span>
         <span>约 5 分钟阅读</span>
       </div>
       <div class="article-tags"><span class="tag">人机边界</span><span class="tag">注意力</span><span class="tag">录音转写</span></div>
     </header>
 
+    <img class="work-cover" src="../assets/img/cover-record-participate.jpg" alt="文章封面：记录与参与的文字封面">
     <div class="summary-card">
 <h2>本文要点</h2>
 <p>同样是“完成任务”，为什么有些事希望机器代劳，有些事却想亲自经历？文章提出两种逻辑：效率逻辑要的是结果更省更快，参与逻辑要的是经历过程、让理解更深。作者用录音设备替代会议手写笔记后，发现真正的变化不是效率，而是注意力从“记录”挪到了“理解”。</p>
@@ -116,14 +120,6 @@
 <li>注意力分配变了，不等于变懒：前提是你真的在听</li>
 <li>结论句：记录可以让 AI 代劳，但理解必须自己完成</li>
 </ul>
-    </div>
-
-    <div class="questions-card">
-<h2>本文回答的问题</h2>
-<ol>
-<li>AI 替你记录，你还需要亲自经历吗？</li>
-<li>记录和参与，差别在哪里？</li>
-</ol>
     </div>
 
     <div class="prose">
@@ -174,6 +170,14 @@
 <p id="p-40">至于省下来的时间用来做什么——那是另一个问题，也是更重要的问题。</p>
     </div>
 
+    <div class="questions-card">
+<h2>本文回答的问题</h2>
+<ol>
+<li>AI 替你记录，你还需要亲自经历吗？</li>
+<li>记录和参与，差别在哪里？</li>
+</ol>
+    </div>
+    <div class="continue"><a href="../index.html#ask" data-return>去首页提问 →</a></div>
     <div class="article-tools">
       <div class="tool-row">
         <span class="tool-label">机器版</span>
@@ -194,13 +198,7 @@
 <a class="next" href="854-notes-external-brain.html"><span class="k">下一篇</span><span class="t">854篇笔记之后，聊聊我的“外脑”</span></a>
     </nav>
 
-    <div class="author-box">
-      <div class="avatar" aria-hidden="true">芦</div>
-      <div class="info">
-        <p><strong>俯首的芦苇</strong> · 产品经理，十几年经验，待过零售、SaaS、广告。</p>
-        <p>记录自己使用 AI 的过程。欢迎去 <a href="../about.html">关于页</a> 看更多，或直接发邮件：<a href="mailto:370283761@qq.com">370283761@qq.com</a>。</p>
-      </div>
-    </div>
+    <p class="author-box"><a href="../about.html">关于芦苇 ↗</a> · <a href="mailto:370283761@qq.com">370283761@qq.com</a></p>
   </article>
 </div>
 
@@ -211,9 +209,9 @@
     <div class="foot-top">
       <span class="foot-brand">© 2026 俯首的芦苇</span>
       <span class="foot-links">
-        <a href="../articles/index.html">文章</a>
-        <a href="../index.html#topics">主题</a>
-        <a href="../index.html#ai">给 AI</a>
+        <a href="../articles/index.html">实践手记</a>
+        <a href="../articles/index.html#topics">主题</a>
+        <a href="../agent/index.html">给 AI</a>
 <a href="../about.html#privacy">隐私</a>
         <a href="../feed.xml">RSS</a>
         <a href="https://github.com/370283761/fushou-site">GitHub</a>
@@ -225,6 +223,8 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="../assets/app.js" defer></script>
+<script src="../assets/studio.js?v=00d78a027e56" defer></script>
+<script src="../assets/app.js?v=dee7a7228eeb" defer></script>
+<script src="../assets/reader.js?v=fff249fc7407" defer></script>
 </body>
 </html>

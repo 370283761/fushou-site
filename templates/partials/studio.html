@@ -1,0 +1,36 @@
+<div id="studio">
+  <section class="feature frame" aria-labelledby="feature-title">
+    <div class="feature-copy">
+      <div class="tiny"><span></span> 精选作品 <i>/</i> KNOWLEDGE ATLAS</div>
+      <h1 id="feature-title">公开外脑<span>。</span></h1>
+      <p class="feature-lede">@@SLOGAN@@。</p>
+      <p class="feature-note">他用 AI 整理了 854 篇笔记。点开这张星图，探索公开文章里的 @@NODES@@ 个段落。</p>
+      <div class="feature-actions">
+        <a class="launch" href="atlas.html">探索图谱 <span aria-hidden="true">↗</span></a>
+        <a class="story" href="articles/854-notes-external-brain.html">读搭建手记 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="sky" aria-label="选择一个主题查看原文段落">
+      <canvas id="sky-art" aria-hidden="true"></canvas>
+      @@STARS@@
+      <a class="peek" hidden></a>
+      <script id="sky-data" type="application/json">@@SEGMENTS@@</script>
+    </div>
+  </section>
+  <section class="shelf frame" id="works" aria-label="作品与手记">
+    <div class="shelf-head">
+      <h2>作品与手记</h2>
+      <div class="switcher" role="group" aria-label="按类型筛选" hidden>
+        <button type="button" aria-pressed="true" data-type="all">全部</button>
+        <button type="button" aria-pressed="false" data-type="tool">工具</button>
+        <button type="button" aria-pressed="false" data-type="note">手记</button>
+      </div>
+    </div>
+    <div class="tiles">@@CARDS@@</div>
+  </section>
+  <aside class="machine-call frame">
+    <div><p class="tiny">FOR AGENTS</p><h2>让你的 Agent 读我的作品</h2>
+    <p>从文章索引找到原文，按段落引用。也可以把阅读说明交给你的 AI 助手。</p></div>
+    <a class="story" href="agent/index.html">查看接入说明 <span aria-hidden="true">↗</span></a>
+  </aside>
+</div>

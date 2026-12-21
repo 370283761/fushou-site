@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""留资门槛检查：无 token 不能问答、留资后可问答、作者可查看/删除、删除后 token 失效。
+"""校验网页权限、留资、MCP 和作者删除。
 用法：python3 tests/lead/check.py [--api http://127.0.0.1:8788]
 本地会从 api/.dev.vars 读取 ADMIN_TOKEN；线上请用环境变量 ADMIN_TOKEN 或 --admin-token。
 """
@@ -53,6 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://127.0.0.1:8788")
     ap.add_argument("--admin-token", default=os.environ.get("ADMIN_TOKEN", ""))
+    ap.add_argument("--guest", action="store_true", help="Expect Web guests and optional invitations")
     args = ap.parse_args()
     api = args.api
     admin = args.admin_token or load_dev_vars().get("ADMIN_TOKEN", "")
@@ -66,10 +67,24 @@ def main():
 
     try:
         st, h = call(api, "GET", "/api/health")
-        report("health 标记需要留资", st == 200 and h.get("lead_required") is True, h)
-
+        report("Web 与 MCP 权限", st == 200 and h.get("lead_required") == (not args.guest)
+               and h.get("web_guest_enabled") == args.guest and h.get("mcp_ask_requires_lead") is True, h)
         st, r = call(api, "POST", "/api/ask", {"question": "AI 时代，产品经理要往哪走？"})
-        report("无 token 的 /api/ask 返回 401 lead_required", st == 401 and (r.get("error") or {}).get("code") == "lead_required", {"status": st, "body": r})
+        if args.guest:
+            report("网页匿名提问", st == 200 and bool(r.get("answer")))
+            report("邀请开关", h.get("soft_lead_enabled") is True)
+            for field in ({"name":"称呼测试"},{"contact":"soft@example.invalid"}):
+                st, data = call(api,"POST","/api/lead",dict(field,kind="soft",consent=True))
+                if data.get("lead_id"):
+                    created.append(data["lead_id"])
+                report("网页单字段提交", st == 200 and bool(data.get("token")))
+                st, me = call(api,"GET","/api/lead/me",token=data.get("token",""))
+                report("凭证不回显联系方式", st == 200 and "contact" not in me)
+                st, tool = call(api,"POST","/mcp",{"jsonrpc":"2.0","method":"tools/call","id":1,
+                    "params":{"name":"ask_site","arguments":{"question":"笔记"}}},token=data.get("token",""))
+                report("自愿提交不能获得 MCP 提问权限", st == 200 and tool["result"]["isError"])
+        else:
+            report("无 token 的 /api/ask 返回 401 lead_required", st == 401 and (r.get("error") or {}).get("code") == "lead_required")
 
         st, r = call(api, "POST", "/api/lead", {"name": "无同意测试", "contact": "no-consent@example.com", "consent": False})
         report("未勾选同意不能留资", st == 400 and (r.get("error") or {}).get("code") == "invalid_lead", {"status": st, "body": r})
@@ -113,10 +128,11 @@ def main():
             st, r = call(api, "DELETE", "/api/admin/leads/" + lead_id)
             report("无 admin token 不能删除", st in (401, 503), {"status": st})
 
-        st, r = call(api, "GET", "/api/lead/me", token=token)
-        report("删除留资后 token 失效", st == 401, {"status": st, "body": r})
-        st, r = call(api, "POST", "/api/ask", {"question": "AI 时代，产品经理要往哪走？"}, token=token)
-        report("删除留资后无法问答", st == 401 and (r.get("error") or {}).get("code") == "lead_required", {"status": st, "body": r})
+        if admin:
+            st, r = call(api, "GET", "/api/lead/me", token=token)
+            report("删除留资后 token 失效", st == 401, {"status": st, "body": r})
+            st, r = call(api, "POST", "/api/ask", {"question": "AI 时代，产品经理要往哪走？"}, token=token)
+            report("撤销的凭证被拒绝", st == 401 and (r.get("error") or {}).get("code") == "lead_required", {"status": st, "body": r})
     finally:
         # 清理仍在的测试留资
         if admin:

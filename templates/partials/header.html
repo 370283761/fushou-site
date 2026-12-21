@@ -1,14 +1,16 @@
-<header class="site-header">
-  <div class="wrap-wide inner">
-    <a class="brand" href="@@BRAND_HREF@@" aria-label="俯首的芦苇，回到首页">俯首的芦苇<span class="brand-tag">NODE</span></a>
-    <nav class="nav" aria-label="主导航">
-      <a class="hide-mobile" href="@@NAV_ASK@@">问这个站</a>
-      <a href="@@NAV_ARTICLES@@">文章</a>
-      <a href="@@NAV_TOPICS@@">主题</a>
-      <a class="hide-mobile" href="@@NAV_NOW@@">现在</a>
-      <a href="@@NAV_AI@@">给 AI</a>
-      <a href="@@NAV_ABOUT@@">关于</a>
-    </nav>
-    <a class="nav-ask" href="@@NAV_ASK@@">问一下 <span class="arrow" aria-hidden="true">→</span></a>
-  </div>
+<header class="topbar">
+  <a class="brand" href="@@ROOT@@index.html" aria-label="俯首的芦苇，回到首页">
+    <svg width="35" height="38" viewBox="0 0 38 42" fill="none" aria-hidden="true">
+      <path d="M21 38Q24 16 8 9M26 38Q25 18 34 12M17 38Q16 28 6 24M14 38Q12 34 8 32" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M14 13Q5 12 1 3Q10 4 14 13M29 21Q26 13 37 5Q36 16 29 21M13 30Q6 30 1 20Q10 21 13 30" fill="currentColor"/>
+      <circle cx="23" cy="5" r="4" fill="currentColor"/>
+    </svg>
+    <span class="brand-name">俯首的芦苇</span>
+  </a>
+  <nav class="topnav" aria-label="站点导航">
+    <a href="@@ROOT@@index.html#works">作品</a>
+    <a href="@@NAV_ARTICLES@@">手记</a>
+    <a href="@@NAV_ABOUT@@">关于<span>芦苇</span></a>
+    <a class="nav-ask" href="@@NAV_ASK@@"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M8 2Q8 10 0 11Q8 12 8 20Q9 12 16 11Q9 10 8 2M16 0Q16 4 12 4Q16 5 16 9Q17 5 20 4Q17 4 16 0"/></svg>问 AI</a>
+  </nav>
 </header>

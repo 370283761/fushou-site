@@ -2,17 +2,20 @@
 <html lang="zh-CN">
 <head>
 @@HEAD@@
+<link rel="stylesheet" href="@@ROOT@@assets/studio.css">
 </head>
-<body>
+<body class="theme-night" id="top">
 <a class="skip-link" href="#main">跳到主要内容</a>
 @@HEADER@@
 
-<main id="main">
+<main id="main" tabindex="-1">
 @@MAIN@@
 </main>
 
 @@FOOTER@@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="@@ROOT@@assets/studio.js" defer></script>
 <script src="@@ROOT@@assets/app.js" defer></script>
+<script src="@@ROOT@@assets/reader.js" defer></script>
 </body>
 </html>

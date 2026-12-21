@@ -15,7 +15,7 @@ export async function hashIp(ip, env) {
 
 
 export async function checkLeadGuards(env, ipHash, now = new Date()) {
-  if (!env.KV) return { ok: true };
+  if (!env.KV) return unavailable;
   const hour = Math.floor(now.getTime() / 3600000);
   const hourKey = `leadrl:h:${ipHash}:${hour}`;
   const dayKey = `leadrl:d:${ipHash}:${cstDate(now)}`;
@@ -37,8 +37,19 @@ export async function checkLeadGuards(env, ipHash, now = new Date()) {
   return { ok: true };
 }
 
+const unavailable = {ok:false,status:503,code:'quota_unavailable',message:'暂时无法核验问答额度。'};
+const validCounter = v => v === null || (typeof v === 'string' && v.trim() && Number.isFinite(Number(v)) && Number(v) >= 0);
+
 export async function checkGuards(env, ipHash, now = new Date()) {
-  if (!env.KV) return { ok: true };
+  try {
+    return await reserveRequest(env, ipHash, now);
+  } catch {
+    return unavailable;
+  }
+}
+
+async function reserveRequest(env, ipHash, now) {
+  if (!env.KV) return unavailable;
   const kv = env.KV;
   const minuteKey = `rl:m:${ipHash}:${Math.floor(now.getTime() / 60000)}`;
   const dayKey = `rl:d:${ipHash}:${cstDate(now)}`;
@@ -58,6 +69,7 @@ export async function checkGuards(env, ipHash, now = new Date()) {
     global: envInt(env, 'GLOBAL_DAILY_CAP', 40),
     month: envInt(env, 'MONTHLY_REQUEST_CAP', 300),
   };
+  if (![m,d,g,mr,spent].every(validCounter)) return unavailable;
   const spentUsd = Number(spent) || 0;
   const budgetCny = envFloat(env, 'MONTHLY_BUDGET_CNY', 10);
   const usdCny = envFloat(env, 'USD_CNY', 7.2);
@@ -104,6 +116,7 @@ export async function recordUsage(env, costUsd, now = new Date()) {
   const budgetKey = `budget:${month}`;
   const reqKey = `rl:r:${month}`;
   const [spent, count] = await Promise.all([env.KV.get(budgetKey), env.KV.get(reqKey)]);
+  if (![spent,count].every(validCounter)) throw Error('Invalid budget');
   const newSpent = (Number(spent) || 0) + (Number(costUsd) || 0);
   await Promise.all([
     env.KV.put(budgetKey, String(newSpent), { expirationTtl: TTL.month }),
@@ -113,8 +126,9 @@ export async function recordUsage(env, costUsd, now = new Date()) {
 
 export async function getBudgetInfo(env, now = new Date()) {
   const month = cstMonth(now);
-  if (!env.KV) return { month, ok: true };
+  if (!env.KV) throw Error('Missing KV');
   const [spent, count] = await Promise.all([env.KV.get(`budget:${month}`), env.KV.get(`rl:r:${month}`)]);
+  if (![spent,count].every(validCounter)) throw Error('Invalid budget');
   const budgetCny = envFloat(env, 'MONTHLY_BUDGET_CNY', 10);
   const usdCny = envFloat(env, 'USD_CNY', 7.2);
   return {

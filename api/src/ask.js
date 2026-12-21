@@ -1,8 +1,8 @@
 // 在线问答核心：校验 → 限流 → 缓存 → 语料 → DeepSeek → 引用校验 → 预算/日志。
-import { loadCorpus } from './corpus.js';
+import { loadCorpus, resolveContext } from './corpus.js';
 import { buildSystemPrompt, buildUserPrompt, PROMPT_VERSION } from './prompt.js';
 import { parseModelJson, normalizeModelOutput } from './citations.js';
-import { checkLeadToken } from './leads.js';
+import { checkLeadToken, policy } from './leads.js';
 import {
   hashIp, checkGuards, getCachedAnswer, putCachedAnswer, recordUsage,
   logAsk, computeCostUsd, getBudgetInfo,
@@ -31,18 +31,27 @@ export async function executeAsk(input, env, { ip = 'unknown', source = 'web', t
   if (!questionRaw) return err(400, 'bad_request', '请输入问题。');
   if ([...questionRaw].length > MAX_QUESTION_CHARS) return err(400, 'bad_request', '问题太长了（最多 200 字）。');
   const question = questionRaw.replace(/\s+/g, ' ');
-  const article = typeof input?.article === 'string' ? input.article.trim() : '';
+  if (Object.keys(input).some(k => !['question','article','blocks','source'].includes(k))) {
+    return err(400,'bad_request','只接受当前问题和公开文章定位。');
+  }
 
   if (!env.DEEPSEEK_API_KEY) return err(503, 'not_configured', '在线问答还没有配置好；先看看预置问答吧。');
   if (String(env.ASK_MODE || 'live') === 'off') return err(503, 'disabled', '在线问答暂时关闭；先看看预置问答吧。');
 
-  // 留资门槛：所有真实模型问答（网页与 MCP 的 ask_site）都必须带有效 token。
-  const leadCheck = await checkLeadToken(token, env);
-  if (!leadCheck.ok) {
-    if (leadCheck.reason === 'unavailable') return err(503, 'not_configured', '留资功能还没有配置好，请稍后再试。');
-    return err(401, 'lead_required', '在线问答需要先留下称呼和联系方式，再开始提问。');
+  if (!env.KV || !env.SESSION_SECRET) return err(503,'not_configured','问答服务暂不可用。');
+  // Caller type comes exclusively from the request handler.
+  const guest = source === 'web' && policy(env).web_guest_enabled;
+  let leadId = '';
+  if (token || !guest) {
+    const check = await checkLeadToken(token, env).catch(() => null);
+    if (!check) return err(503,'unavailable','暂时无法验证凭证。');
+    const lead = check.lead;
+    const full = check.ok && (lead.kind === 'full' || lead.kind === undefined) && lead.name && lead.contact;
+    if (!check.ok || (!guest && !full)) {
+      return err(401,'lead_required',guest ? '本机凭证已失效。' : '需要包含称呼和联系方式的完整留资凭证。');
+    }
+    leadId = lead.id;
   }
-  const leadId = leadCheck.lead.id;
 
   let corpus;
   try {
@@ -51,8 +60,11 @@ export async function executeAsk(input, env, { ip = 'unknown', source = 'web', t
     return err(503, 'site_unavailable', '暂时读不到站内文章，请稍后再试。');
   }
 
+  const context = resolveContext(input, corpus);
+  if (!context) return err(400,'bad_context','文章或段落不存在。');
+  const {article,refs} = context;
   const ipHash = await hashIp(ip, env);
-  const guard = env.KV ? await checkGuards(env, ipHash) : { ok: true };
+  const guard = await checkGuards(env, ipHash);
   if (!guard.ok) return err(guard.status || 429, guard.code || 'rate_limited', guard.message || '稍后再试。');
 
   const model = env.MODEL || 'deepseek-flash';
@@ -72,7 +84,15 @@ export async function executeAsk(input, env, { ip = 'unknown', source = 'web', t
       },
     };
   }
-  const cacheKey = 'cache:' + (await sha256Hex([question, article, model, PROMPT_VERSION].join('|')));
+  if (!article && /^(那|然后|后来|接着|再|具体|他|这|它|继续).{0,8}(怎么做|怎么办|呢|举例|具体说说|怎么用|做了什么)[？?。]*$/.test(question)) {
+    return {ok:true,status:200,body:{
+      answer:'你指的是哪篇文章或哪件事？可以说说是外脑笔记、产品经理，还是团队协作。',
+      citations:[],followups:[],mode:'clarify',model,request_id:crypto.randomUUID(),cached:false,
+    }};
+  }
+  const cacheKey = 'cache:' + await sha256Hex(JSON.stringify([
+    question, article, refs.map(r=>r.block), model, PROMPT_VERSION, corpus.site.updated,
+  ]));
   const cached = await getCachedAnswer(env, cacheKey);
   if (cached) {
     await logAsk(env, {
@@ -83,7 +103,7 @@ export async function executeAsk(input, env, { ip = 'unknown', source = 'web', t
   }
 
   const system = buildSystemPrompt(corpus.sources);
-  const user = buildUserPrompt(question, article, corpus);
+  const user = buildUserPrompt(question, article, corpus, refs);
   const started = Date.now();
   let upstream;
   try {
@@ -110,12 +130,12 @@ export async function executeAsk(input, env, { ip = 'unknown', source = 'web', t
     );
   } catch (e) {
     await logAsk(env, { question, article, outcome: 'error', model, source, latency_ms: Date.now() - started, lead_id: leadId });
-    return err(503, 'upstream_timeout', '在线问答暂时不可用，已切换为预置问答。');
+    return err(503, 'upstream_timeout', '在线问答暂时不可用，请稍后重试。');
   }
 
   if (!upstream.ok) {
     await logAsk(env, { question, article, outcome: 'error', model, source, latency_ms: Date.now() - started, lead_id: leadId });
-    return err(503, 'upstream_error', '在线问答暂时不可用，已切换为预置问答。');
+    return err(503, 'upstream_error', '在线问答暂时不可用，请稍后重试。');
   }
 
   let data;
@@ -123,20 +143,21 @@ export async function executeAsk(input, env, { ip = 'unknown', source = 'web', t
     data = await upstream.json();
   } catch (e) {
     await logAsk(env, { question, article, outcome: 'error', model, source, latency_ms: Date.now() - started, lead_id: leadId });
-    return err(503, 'upstream_error', '在线问答暂时不可用，已切换为预置问答。');
+    return err(503, 'upstream_error', '在线问答暂时不可用，请稍后重试。');
   }
 
+  // A malformed model answer can still be billable.
+  const usage = data?.usage || {};
+  const costUsd = computeCostUsd(usage, env);
+  await recordUsage(env, costUsd);
   const content = data?.choices?.[0]?.message?.content || '';
   const raw = parseModelJson(content);
   const normalized = raw ? normalizeModelOutput(raw, corpus.sources) : null;
   if (!normalized || !normalized.answer) {
     await logAsk(env, { question, article, outcome: 'error', model, source, latency_ms: Date.now() - started, lead_id: leadId });
-    return err(503, 'upstream_bad_output', '在线问答暂时不可用，已切换为预置问答。');
+    return err(503, 'upstream_bad_output', '在线问答暂时不可用，请稍后重试。');
   }
 
-  const usage = data.usage || {};
-  const costUsd = computeCostUsd(usage, env);
-  await recordUsage(env, costUsd);
 
   const requestId = crypto.randomUUID();
   const payload = {

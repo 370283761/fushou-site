@@ -26,6 +26,12 @@ export function normalizeModelOutput(raw, sources) {
   const answerRaw = typeof raw.answer === 'string' ? raw.answer.trim() : '';
   if (!answerRaw) return null;
 
+  // A refusal can contain a related biographical aside with citations that
+  // do not answer the question. Keep only the explicit evidence boundary.
+  if (/^(?:这个问题|这件事|这一点)?在公开文章里没有写过/.test(answerRaw)) {
+    return {answer:'这个问题在公开文章里没有写过。',citations:[],followups:[]};
+  }
+
   const maxN = (sources || []).length;
   const map = new Map();
   const ordered = [];
@@ -72,5 +78,6 @@ export function normalizeModelOutput(raw, sources) {
       if (followups.length >= 2) break;
     }
   }
+  if (!citations.length && /\[\d/.test(answerRaw)) return null;
   return { answer: out, citations, followups };
 }

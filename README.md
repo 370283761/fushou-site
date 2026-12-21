@@ -1,13 +1,21 @@
 # 俯首的芦苇 · 个人网站
 
-一个产品经理的 AI 使用记录。静态页面没有前端框架、没有运行时、没有 CDN；正文直接写在 HTML 里，不用 JavaScript 也能读全文。
+芦苇是一个持续用 AI 把想法做成产品的人。静态页面没有前端框架、没有运行时、没有 CDN；正文直接写在 HTML 里，不用 JavaScript 也能读全文。
 
-当前为 **P1 · 在线问答 + 留资门槛（2026-12-18 已上线）**：内容以 TOML + Markdown 为单源，由 `tools/build.py` 生成页面、机器文件与引用数据；「问这个站」在 P0 的 **4 组预置问答**之上接入 DeepSeek 真实问答，并使用 **留资门槛**（先留称呼与联系方式，才能在线聊天）。
+夜航作品版以可体验的作品和实践手记为首页。四篇文章、四组预置问答来自 Markdown 和 TOML。网页可直接提问，第三次回答后的联系邀请可以跳过。MCP 的 ask_site 仍需完整凭证。
 
 线上地址：**https://370283761.github.io/fushou-site/**  
 在线问答入口：**https://fushou-site-api.pages.dev**（Cloudflare Pages 透明代理 → Worker；`pages.dev` 国内可直连）  
 Worker 源站：`https://fushou-site-api.fushou.workers.dev`（Cloudflare Workers + KV；`api/` 目录）  
 MCP 入口：`https://fushou-site-api.pages.dev/mcp`（`ask_site` 需要留资 token，其余工具只读公开）
+
+## 在本地体验作品版
+
+首页展示精选作品、工具和实践手记。图谱按文章汇总公开段落，亮点可预览和跳转，曲线用来区分主题。任务单在浏览器本地编辑。打开 `#ask` 才会检查问答服务。
+
+- 静态体验可运行 `python3 tools/preview.py --port 8126`，问答使用预置内容。
+- 联调需先按 api/README.md 准备本地配置。分别运行 `npm --prefix api run dev:studio` 和 `python3 tools/preview.py --port 8126 --worker-port 8789`，再访问 http://127.0.0.1:8126/ 。本地数据与 M2 分开。
+- 在 `content/studio.toml` 维护作品卡和图谱短标题。修改后重新运行 `python3 tools/build.py` 和 `python3 tools/verify.py`，重启对应的预览。
 
 ## 为什么这样搭
 
@@ -19,7 +27,7 @@ MCP 入口：`https://fushou-site-api.pages.dev/mcp`（`ask_site` 需要留资 t
 - **机器友好**：每篇文章都有 `.md` 与 `.json`；提供 `site.json`、`agent.json`、`skill.md`、`llms.txt`、`llms-full.txt`、`qa.json`、`changelog.json`；`/agent/` 是给人看的「给 AI 的说明」。
 - **无框架、无构建依赖**：构建器只用 Python 3.11+ 标准库；生成的站点是纯 HTML/CSS/JS，落在 GitHub Pages 上。
 - **诚实标注阶段**：P0 只写「站点在线 / 预置问答」；P1 构建后写「Agent 在线 / 在线问答」，API 异常时自动降级为预置问答并标注「预置问答（降级）」。不写自动巡检等未实现能力。
-- **留资门槛（P1）**：只有真实模型问答（网页 `/api/ask`、MCP 的 `ask_site`）需要先留资；文章、预置问答、检索、MCP 只读工具都不需要。留资字段最小化：称呼、联系方式（邮箱或微信）、选填「想聊什么」、同意；留资和服务端日志均不保存原始 IP/UA。
+- 网页访客与 MCP 分开验权。网页第三答后的邀请可以跳过。MCP 的 ask_site 始终要求完整留资，其他只读工具公开。
 
 ## 目录结构
 
@@ -63,6 +71,40 @@ AGENTS.md                   给维护站点的 AI / 开发者的契约
 ```
 
 ## 本地运行
+
+### 夜航 M2 本地联调
+
+[全站架构图](docs/night-architecture.svg) · [网页](http://127.0.0.1:8124/) · [健康检查](http://127.0.0.1:8788/api/health)
+
+在仓库根目录开两个终端。先按 api/README.md 配置本地密钥。Worker 使用独立本地 KV，真实问答会使用 DeepSeek 额度。静态预览不调用模型。
+
+```bash
+python3 tools/preview.py --port 8124 --worker-port 8788
+# 第二个终端
+cd api && npm run dev:m2
+```
+
+网页访客设置来自 `content/site.toml` 的 `web_guest`，可用 `FUSHOU_WEB_GUEST=true` 或 `false` 覆盖。页面只在健康检查确认匿名开放后直接在线提问。追问只带本轮问题和上一答命中的公开文章、最多 4 个段落编号。刷新或重新开始会清空对话。
+
+```bash
+node tests/browser/night.spec.mjs http://127.0.0.1:8124/ --mock
+node tests/browser/night.spec.mjs http://127.0.0.1:8124/ --live
+python3 tests/lead/check.py --guest
+python3 tests/mcp/check.py
+python3 tests/golden/run.py --guest --interval 8 --out /tmp/fushou-golden.json
+```
+
+浏览器检查使用下方独立 Chrome 端口。真实回归和体验应分别使用隔离的本地测试存储，留意同一 IP 每分钟 8 次、每天 30 次、全站每天 40 次、每月 300 次和每月约 10 元预算。KV 读改写不具备跨请求原子性，并发会少计，预算并非账单硬上限。计数不可读时停止模型调用。关闭 SOFT_LEAD_ENABLED 可单独暂停邀请，关闭 WEB_GUEST_ENABLED 会恢复网页完整凭证要求。调整网页权限时请同步修改 content/site.toml 的 web_guest，重新构建并校验。
+
+### 夜航 M1 静态预览
+
+运行 `python3 tools/preview.py`，打开 [本地首页](http://127.0.0.1:8123/)。用 `--port 9000` 可换端口。预览会在临时目录生成纯静态页面，只监听本机，保留仓库的默认构建。修改内容后重启预览即可。
+
+建议从“芦苇怎么用 AI 记笔记？”开始，点引用编号，打开原文再返回，继续问“最近写了什么？”。第三次回答后可以跳过邀请。预览只做预置问答与站内信息匹配，邀请不会提交数据。刷新页面即清空对话。
+
+浏览器回归需要 Node 22.19+ 和独立的本地 Chromium 测试实例（使用临时用户目录并指定 `--remote-debugging-port=9341`）。启动预览后执行 `node tests/browser/night.spec.mjs http://127.0.0.1:8123/`。可用 `CDP_PORT` 指定调试端口。
+
+### 默认构建与校验
 
 ```bash
 # 1. 重新生成（改了 content/ 或 templates/ 之后）
@@ -157,7 +199,7 @@ python3 tools/leads.py list       # 作者查看留资（本地自动读 api/.de
 5. `llms.txt` / `llms-full.txt` 的站内链接存在；`sitemap.xml` 的 URL 与文件对应；`feed.xml` 4 条；
 6. P0 页面不含「值守中 / Agent 在线 / 巡检 13/13 / 0 断链」等未实现能力文案；
 7. 无残留占位符；`robots.txt` 的 Sitemap 与 `base_url` 一致；
-8. P1 构建：`api_base` 元数据与 `site.json`/`agent.json`/`/agent/` 一致；`about.html` 含留资与隐私说明；前端含留资门槛；`assets/app.js` 含留资交互；`api/` 必需文件存在。
+8. 在线构建核对 API 地址、网页与 MCP 权限、隐私说明、邀请及降级交互。
 
 `--live` 会从线上 sitemap 拉全部 URL，并核验机器文件 200、JSON 可解析、`.md` 不是作为 HTML 返回等；P1 还会请求 `site.json` 里的 `ai.api.health`。
 
@@ -212,9 +254,9 @@ python3 set-domain.py                        # 查看当前 base_url
 - **P1 已上线（2026-12-18）**：Worker 在 `https://fushou-site-api.fushou.workers.dev`，静态站点 `api_base` 已指向它；`api_base` 置空重新构建可回到 P0。
 - P1 中：
   - 文章、预置问答、`/api/search`、MCP 只读工具：公开，不需要留资；
-  - 真实模型问答（`/api/ask`、MCP `ask_site`）：必须先留资（称呼 + 邮箱/微信 + 同意），无 token 返回 401 `lead_required`；
+  - 网页与 MCP 权限详见 [Worker 接口说明](api/README.md)。
   - 留资保存 90 天；问题日志保存 30 天（只存问题文本等，不存原始 IP/UA）；称呼与联系方式不会发送给 DeepSeek；
-  - API/模型异常时首页自动降级回预置问答；MCP 的 `ask_site` 与网页共用留资 token；
+  - API 或模型异常时保留问题并提供重试。匹配到预置回答时明确标注来源。
   - 作者通过 `ADMIN_TOKEN` 访问 `/api/admin/leads`（或 `tools/leads.py`）查看/删除留资；删除后 token 立即失效。
 - **没有自动巡检、自动发布、Cron；这些仍在 P2 计划中**。P1 不做向 AI 提问这篇文章的按钮；不做自动回复。
 - 第 4、5 篇文章不上站；本次仅覆盖现有 4 篇文章。

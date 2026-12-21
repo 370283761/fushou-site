@@ -107,8 +107,9 @@ def main():
             print("-" * 64)
             print("id:       ", x.get("id"))
             print("时间:     ", x.get("created_at"))
-            print("称呼:     ", x.get("name"))
-            print("联系方式: ", x.get("contact"))
+            print("类型:     ", "网页自愿提交" if x.get("kind") == "soft" else "完整留资")
+            print("称呼:     ", x.get("name") or "（未填）")
+            print("联系方式: ", x.get("contact") or "（未填）")
             print("想聊什么: ", x.get("note") or "（未填）")
             print("同意时间: ", x.get("consent_at"), "隐私版本:", x.get("privacy_version", ""))
         return 0

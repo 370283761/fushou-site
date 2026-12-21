@@ -112,7 +112,7 @@ def check_required_files() -> None:
         "skill.md", "sitemap.xml", "feed.xml", "robots.txt", ".nojekyll", "README.md", "AGENTS.md",
         "content/site.toml", "content/topics.toml", "content/qa.toml", "content/log.toml",
         "tools/build.py", "tools/verify.py", "tests/fixtures/legacy-articles.json",
-        "assets/style.css", "assets/app.js", "assets/wechat-qr.png", "assets/favicon.svg",
+        "assets/style.css", "assets/app.js", "assets/reader.js", "assets/studio.js", "assets/studio.css", "atlas.html", "brief.html", "content/studio.toml", "assets/wechat-qr.png", "assets/favicon.svg",
         "assets/img/og-site.jpg",
     ]
     for slug in ("pm-ai-builder", "ai-and-teams", "record-and-participate", "854-notes-external-brain"):
@@ -331,21 +331,24 @@ def check_machine(data: dict) -> None:
         lead = site_ai.get("lead") or {}
         if lead.get("endpoint") != api_base + "/api/lead" or lead.get("me") != api_base + "/api/lead/me":
             err("site.json: ai.lead endpoint/me 与 api base 不一致")
-        if lead.get("required_for") != ["/api/ask", "/mcp:ask_site"]:
-            err("site.json: ai.lead.required_for 应为 /api/ask 与 /mcp:ask_site")
+        guest = "网页可以匿名提问" in read("index.html")
+        expected = ["/mcp:ask_site"] if guest else ["/api/ask", "/mcp:ask_site"]
+        for policy in (lead, ag.get("lead", {})):
+            if policy.get("required_for") != expected:
+                err("站点和机器入口必须与网页及 MCP 权限一致")
         if (ag.get("lead") or {}).get("endpoint") != api_base + "/api/lead":
             err("agent.json: lead.endpoint 与 api base 不一致")
         about = read("about.html")
         if 'id="privacy"' not in about or "留资与隐私说明" not in about:
             err("about.html: P1 构建缺少留资与隐私说明")
         appjs = read("assets/app.js")
-        for needle in ["fushou-lead-v1", "/api/lead", "/api/lead/me", "留资后提问", "清除本机留资"]:
+        for needle in ["fushou-lead-v1", "/api/lead", "/api/lead/me", "kind:'soft'", "清除本机记录", "soft_lead_enabled", "web_guest_enabled"]:
             if needle not in appjs:
                 err(f"assets/app.js: 缺少留资交互「{needle}」")
         home = read("index.html")
         if 'id="lead-status"' not in home:
             err("index.html: 缺少 lead-status")
-        if "需先留资" not in home:
+        if not guest and "需先留资" not in home:
             err("index.html: P1 文案应说明在线问答需先留资")
         if "about.html#privacy" not in home:
             err("index.html: 留资说明入口应指向 about.html#privacy")
@@ -435,8 +438,8 @@ def check_llms_sitemap_feed() -> None:
     if sm is not None:
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [el.text or "" for el in sm.findall(".//s:loc", ns)]
-        if len(locs) != 12:
-            err(f"sitemap.xml: URL 数应为 12（首页+文章列表+4篇+3主题+agent+about+llms），实际 {len(locs)}")
+        if len(locs) != 14:
+            err(f"sitemap.xml: URL 数应为 14（图谱+任务单+首页+文章列表+4篇+3主题+agent+about+llms），实际 {len(locs)}")
         for loc in locs:
             if not loc.startswith(base + "/"):
                 err(f"sitemap.xml: 非本站地址 {loc}")

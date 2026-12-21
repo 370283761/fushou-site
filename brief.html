@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 任务单｜俯首的芦苇</title>
+<meta name="description" content="把目标、边界和验收标准整理成一份可复制的任务单。">
+<meta name="author" content="俯首的芦苇">
+<link rel="canonical" href="https://370283761.github.io/fushou-site/brief.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="俯首的芦苇">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Agent 任务单｜俯首的芦苇">
+<meta property="og:description" content="把目标、边界和验收标准整理成一份可复制的任务单。">
+<meta property="og:url" content="https://370283761.github.io/fushou-site/brief.html">
+<meta property="og:image" content="https://370283761.github.io/fushou-site/assets/img/og-site.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent 任务单｜俯首的芦苇">
+<meta name="twitter:description" content="把目标、边界和验收标准整理成一份可复制的任务单。">
+<meta name="twitter:image" content="https://370283761.github.io/fushou-site/assets/img/og-site.jpg">
+<meta name="fushou-api-base" content="https://fushou-site-api.pages.dev">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=f3ed29617e64">
+<link rel="alternate" type="application/rss+xml" title="俯首的芦苇" href="https://370283761.github.io/fushou-site/feed.xml">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://370283761.github.io/fushou-site/llms.txt">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Agent 任务单",
+  "url": "https://370283761.github.io/fushou-site/brief.html",
+  "description": "把目标、边界和验收标准整理成一份可复制的任务单。",
+  "inLanguage": "zh-CN"
+}
+</script>
+<link rel="stylesheet" href="assets/studio.css?v=8a4358c42de7">
+</head>
+<body class="theme-night" id="top">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="俯首的芦苇，回到首页">
+    <svg width="35" height="38" viewBox="0 0 38 42" fill="none" aria-hidden="true">
+      <path d="M21 38Q24 16 8 9M26 38Q25 18 34 12M17 38Q16 28 6 24M14 38Q12 34 8 32" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M14 13Q5 12 1 3Q10 4 14 13M29 21Q26 13 37 5Q36 16 29 21M13 30Q6 30 1 20Q10 21 13 30" fill="currentColor"/>
+      <circle cx="23" cy="5" r="4" fill="currentColor"/>
+    </svg>
+    <span class="brand-name">俯首的芦苇</span>
+  </a>
+  <nav class="topnav" aria-label="站点导航">
+    <a href="index.html#works">作品</a>
+    <a href="articles/index.html">手记</a>
+    <a href="about.html">关于<span>芦苇</span></a>
+    <a class="nav-ask" href="index.html#ask"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M8 2Q8 10 0 11Q8 12 8 20Q9 12 16 11Q9 10 8 2M16 0Q16 4 12 4Q16 5 16 9Q17 5 20 4Q17 4 16 0"/></svg>问 AI</a>
+  </nav>
+</header>
+
+
+<main id="main" tabindex="-1">
+<section class="frame workshop briefing">
+  <a class="breadcrumb" href="index.html#works">← 作品与手记</a>
+  <h1>Agent 任务单</h1>
+  <p class="intro">交给 AI 之前，先写清楚目标、边界和验收方法。填好后把任务单复制给 Agent。内容仅在本页处理。</p>
+  <a href="articles/ai-and-teams.html" class="story">读这套方法的来历 <span aria-hidden="true">→</span></a>
+  <noscript><p>启用 JavaScript 后可编辑和导出任务单。</p></noscript>
+  <div id="briefing" hidden>
+    <div class="brief-fields">
+      <div class="presets"><label for="scenario">从一个例子开始</label>
+        <select id="scenario"><option value="blank">空白任务</option><option value="release">验收一个产品原型</option><option value="reading">整理一篇阅读笔记</option></select>
+      </div>
+      <label>01　目标<textarea rows="3" id="goal" placeholder="做给谁，解决什么问题，最终交付什么？"></textarea></label>
+      <label>02　边界<textarea rows="3" id="scope" placeholder="哪些可以直接决定？哪些要先问我？哪些不能碰？"></textarea></label>
+      <label>03　验收<textarea rows="3" id="accept" placeholder="我要看到什么结果，才能确认这次做对了？"></textarea></label>
+    </div>
+    <div class="brief-sheet">
+      <h2>交给 Agent 的任务单</h2><pre id="brief-text"></pre>
+      <div class="brief-controls"><button type="button" class="launch" id="copy-brief">复制任务单</button><button type="button" class="story" id="save-brief">下载 Markdown ↓</button></div>
+      <p id="brief-tip" role="status"></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap-wide">
+    <div class="foot-top">
+      <span class="foot-brand">© 2026 俯首的芦苇</span>
+      <span class="foot-links">
+        <a href="articles/index.html">实践手记</a>
+        <a href="articles/index.html#topics">主题</a>
+        <a href="agent/index.html">给 AI</a>
+<a href="about.html#privacy">隐私</a>
+        <a href="feed.xml">RSS</a>
+        <a href="https://github.com/370283761/fushou-site">GitHub</a>
+        <a href="mailto:370283761@qq.com">邮箱</a>
+      </span>
+    </div>
+    <p class="foot-legal">文字版权归作者所有。欢迎 AI 引用：请保留作者、文章标题、原文链接与日期；AI 概括的内容请注明是概括，并回到原文核对。引用格式见 <a href="agent/index.html#citation">给 AI 的说明</a>。</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/studio.js?v=00d78a027e56" defer></script>
+<script src="assets/app.js?v=dee7a7228eeb" defer></script>
+<script src="assets/reader.js?v=fff249fc7407" defer></script>
+</body>
+</html>

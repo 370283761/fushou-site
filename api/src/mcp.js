@@ -57,7 +57,7 @@ const TOOLS = [
   },
   {
     name: 'ask_site',
-    description: '向站内公开知识助手提问；只基于公开文章回答，每条回答带可核对的引用。需要先通过 POST /api/lead 留资取得 token，并在请求头带 Authorization: Bearer <token>；不提供 token 时返回错误。',
+    description: '向站内公开知识助手提问；只基于公开文章回答，每条回答带可核对的引用。需要先通过 POST /api/lead 提交称呼、联系方式和同意取得完整凭证（网页自愿邀请的凭证不可用），并在请求头带 Authorization: Bearer <token>；不提供 token 时返回错误。',
     inputSchema: {
       type: 'object',
       properties: { question: { type: 'string', description: '问题，最多 200 字' } },

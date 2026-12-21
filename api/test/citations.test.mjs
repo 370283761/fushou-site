@@ -42,3 +42,10 @@ test('missing/empty answer returns null', () => {
   assert.equal(normalizeModelOutput(null, sources), null);
   assert.equal(normalizeModelOutput({ answer: '没有引用' }, sources).citations.length, 0);
 });
+
+test('unanswered questions cannot be backed by an unrelated aside or imaginary source', () => {
+  const r = normalizeModelOutput({answer:'这个问题在公开文章里没有写过。只提过以往的行业[1]。'},sources);
+  assert.deepEqual(r.citations,[]);
+  assert.doesNotMatch(r.answer,/行业|\[/);
+  assert.equal(normalizeModelOutput({answer:'找不到的资料[999]'},sources),null);
+});

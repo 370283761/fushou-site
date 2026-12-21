@@ -1,9 +1,9 @@
 {
   "name": "俯首的芦苇",
-  "description": "俯首的芦苇，产品经理，十几年经验，待过零售、SaaS、广告。这里记录自己使用 AI 的过程：搭过什么、踩过什么坑、哪些真的留下来了。",
+  "description": "芦苇是一个持续用 AI 把想法做成产品的人。探索公开外脑、试用 Agent 任务单，或向夜航提问，从回答回到文章原文。",
   "canonical": "https://370283761.github.io/fushou-site/",
   "stage": "P1",
-  "stage_note": "在线站点：可读、可引用；在线问答（需先留资）与 MCP 已上线。",
+  "stage_note": "网页可匿名提问。MCP 的 ask_site 需要完整留资凭证。",
   "read_first": "https://370283761.github.io/fushou-site/agent/",
   "entries": {
     "llms": "https://370283761.github.io/fushou-site/llms.txt",
@@ -59,7 +59,7 @@
   "citation": "俯首的芦苇.《文章标题》. 日期. 原文链接",
   "citation_url": "https://370283761.github.io/fushou-site/agent/#citation",
   "not_available": [],
-  "updated": "2026-12-18",
+  "updated": "2026-12-21",
   "api": {
     "ask": "https://fushou-site-api.pages.dev/api/ask",
     "search": "https://fushou-site-api.pages.dev/api/search",
@@ -80,7 +80,6 @@
   },
   "lead": {
     "required_for": [
-      "/api/ask",
       "/mcp:ask_site"
     ],
     "endpoint": "https://fushou-site-api.pages.dev/api/lead",

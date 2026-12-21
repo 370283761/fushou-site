@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1280" viewBox="0 0 1800 1280" role="img" aria-labelledby="title desc">
+<title id="title">俯首的芦苇 · 夜航 M2 全站架构</title>
+<desc id="desc">作者写文章，经 Python 构建为静态站点与公开语料。网页访客和 MCP 客户端通过代理或本地直连 Worker。Worker 校验权限和来源、检查限额、查缓存，必要时调用 DeepSeek，再核对引用。网页自愿留资进入 KV，与模型隔离。</desc>
+<defs>
+  <radialGradient id="board" cx=".46" cy=".36" r=".83"><stop stop-color="#204c45"/><stop offset="1" stop-color="#0c2c2b"/></radialGradient>
+  <filter id="dust" x="0" y="0" width="100%" height="100%"><feTurbulence baseFrequency=".52" numOctaves="3" seed="32" stitchTiles="stitch"/></filter>
+  <filter id="chalk" x="-5%" y="-8%" width="110%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2"/></filter>
+  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path stroke="#ffe08a" d="M0 0V7" stroke-width="4"/></pattern>
+  <marker id="tip" orient="auto" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" refX="15" refY="9"><path d="M1 1L15 9 1 17" fill="none" stroke="#9aead5" stroke-width="3.5"/></marker>
+  <marker id="pinktip" orient="auto" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" refX="15" refY="9"><path d="M1 1L15 9 1 17" fill="none" stroke="#ffb6a4" stroke-width="3.5"/></marker>
+  <marker id="yellowtip" orient="auto" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" refX="15" refY="9"><path d="M1 1L15 9 1 17" fill="none" stroke="#ffe08a" stroke-width="3.5"/></marker>
+  <style>
+  text{font:26px "Kaiti SC","STKaiti","KaiTi","Songti SC",serif;fill:#f8f5df}
+  .big{font:64px "Weibei SC","Kaiti SC",serif;letter-spacing:4px}
+  .h{font:bold 33px "Kaiti SC","STKaiti","KaiTi",serif}
+  .sub{font:25px "Chalkboard SE","Kaiti SC","KaiTi",sans-serif}
+  .small{font:22px "Chalkboard SE","Kaiti SC","KaiTi",sans-serif;fill:#cce1d5}
+  .tag{font:bold 30px "Kaiti SC",serif;letter-spacing:2px}
+  .gold{fill:#ffe08a}.mint{fill:#9aead5}.rose{fill:#ffb6a4}
+  .sketch,.flow,.roseflow,.goldflow,.bar{fill:none;stroke:#f8f5df;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;filter:url(#chalk)}
+  .flow,.goldflow,.roseflow,.bar{filter:none}
+  .flow{stroke:#9aead5;stroke-width:4;marker-end:url(#tip)}
+  .roseflow{stroke:#ffb6a4;stroke-dasharray:10 9;marker-end:url(#pinktip)}
+  .goldflow{stroke:#ffe08a;marker-end:url(#yellowtip)}
+  .bar{stroke:#c4e4cf;stroke-opacity:.4;stroke-width:2;stroke-dasharray:6 9}
+  .thin{stroke-width:2}.y{stroke:#ffe08a}.g{stroke:#9aead5}.p{stroke:#ffb6a4}
+  .mid{text-anchor:middle}
+  </style>
+</defs>
+<path fill="url(#board)" d="M0 0H1800V1280H0Z"/>
+<path filter="url(#dust)" opacity=".12" d="M0 0H1800V1280H0Z"/>
+<g class="sketch thin" opacity=".65"><path d="M23 24L1776 22 1779 1256 21 1258Z"/><path d="M32 30L1768 28M30 1248H1772"/></g>
+<!-- Masthead and waterside illustration -->
+<text x="72" y="110" class="big">俯首的芦苇<tspan class="gold"> · 夜航</tspan></text>
+<text x="691" y="107" class="h">全站架构图</text>
+<path class="sketch y" d="M69 132Q350 126 631 134M82 138L451 135"/>
+<text x="938" y="100" class="sub mint">M2  /  网页访客模式</text>
+<g transform="translate(1244 37)" class="sketch thin">
+  <circle cx="267" cy="51" r="32" fill="url(#hatch)" class="y"/>
+  <path class="g" d="M10 85L75 66 94 71 170 50 222 74 248 80 301 83 364 65 420 84M42 90H451M145 100H288M213 108H327M271 116H303"/>
+  <path class="y" d="M92 26Q103 25 113 34Q121 21 133 21 M164 14Q173 12 180 18Q184 10 194 10"/>
+  <path d="M426 104Q425 65 385 31M448 103Q457 50 423 14M462 104Q469 75 496 46M417 104Q406 83 370 67M466 94L496 75"/>
+  <path class="y" stroke-width="7" d="M385 31L369 20M423 14L414 4M496 46L505 33M370 67L355 60"/>
+</g>
+<path class="bar" d="M62 166H1738"/>
+<!-- Publishing -->
+<text x="73" y="217" class="tag gold">一  内容从哪里来</text>
+<g class="mid">
+  <g class="sketch" transform="translate(196 243)">
+    <path d="M-45 6Q-23 0 0 12Q24 0 46 6V64Q22 60 0 71Q-20 60-45 64ZM0 12V70M-53 12V72Q-25 67 0 78Q20 68 54 72V12"/>
+    <path class="y" d="M-35 23L-10 27M-35 35L-10 39M-35 47L-18 49M11 25L33 21M11 38L29 35M23 48L56 11 64 18 30 55 19 59Z"/>
+  </g>
+  <text x="196" y="362" class="h">作者维护</text>
+  <text x="196" y="400" class="sub">文章 · 站点资料 · 预置问答</text>
+  <g class="sketch" transform="translate(592 247)">
+    <path d="M-59 0H58V72H-59ZM-58 18H57M-45 8h1m9 0h1m9 0h1"/>
+    <path class="y" d="M-20 32L-36 45-20 58M20 32L36 45 20 58M7 29L-7 61"/>
+  </g>
+  <text x="592" y="362" class="h">Python 构建</text>
+  <text x="592" y="400" class="sub">核对原文、段落编号和引用</text>
+  <g class="sketch" transform="translate(1030 246)">
+    <path d="M-56 12H39V76H-56ZM-46 3H49V67M-36 -5H58V58M-55 28H38"/>
+    <path class="y" d="M-45 40H-19V64H-45ZM-9 41H27M-9 52H27M-9 63H13"/>
+  </g>
+  <text x="1030" y="362" class="h">GitHub Pages 静态站</text>
+  <text x="1030" y="400" class="sub">页面 · 文章 JSON · 预置回答</text>
+  <g class="sketch" transform="translate(1515 244)">
+    <path d="M-55 2H35V67H-55ZM-54 18H34M-41 29H-3M-41 41H-11M-41 53H-28"/>
+    <circle cx="30" cy="47" r="24"/><path class="y" d="M48 65L66 82M17 48H41M17 39H35"/>
+  </g>
+  <text x="1515" y="362" class="h">直接阅读</text>
+  <text x="1515" y="400" class="sub">作品档案 · 原文 · 关于 · 机器索引</text>
+  <path class="goldflow" d="M293 282Q380 276 483 282"/>
+  <path class="goldflow" d="M696 282Q816 287 925 282"/>
+  <path class="goldflow" d="M1136 282Q1272 277 1406 282"/>
+  <text x="389" y="262" class="small gold">MD + TOML</text>
+  <text x="812" y="262" class="small gold">生成静态文件</text>
+  <text x="1270" y="262" class="small gold">无需模型</text>
+</g>
+<path class="bar" d="M62 446H970M1350 446H1738"/>
+<path class="goldflow" d="M1030 416V497"/>
+<text x="1054" y="465" class="sub gold">4 篇文章 · 139 个片段</text>
+<!-- Runtime paths -->
+<text x="73" y="505" class="tag mint">二  一次提问如何得到回答</text>
+<g class="sketch" transform="translate(76 552)">
+  <path d="M0 0H77V62H0ZM0 16H77M8 8H11M19 8H22M31 8H34"/>
+  <path class="g" d="M10 43Q10 35 19 35H58Q68 35 68 43T58 51H19Q10 51 10 43ZM51 43H62M57 38L62 43 57 48"/>
+</g>
+<text x="180" y="575" class="h">网页读者</text>
+<text x="180" y="613" class="sub mint">可直接匿名提问</text>
+<text x="75" y="659" class="small">仅在追问时带上一答的出处编号</text>
+<g class="sketch" transform="translate(78 707)">
+  <path d="M0 0H75V59H0ZM9 72H67M37 60V71"/><path class="g" d="M15 15L31 29 15 43M39 44H59"/>
+</g>
+<text x="180" y="731" class="h">MCP 客户端</text>
+<text x="180" y="770" class="sub mint">只读工具公开</text>
+<text x="75" y="816" class="small">ask_site 仍须完整留资凭证</text>
+<path class="flow" d="M382 587H436Q453 587 453 605V654Q453 667 470 667H495"/>
+<path class="flow" d="M382 751H436Q453 751 453 734V694Q453 680 470 680H495"/>
+<g class="mid">
+  <g class="sketch" transform="translate(584 657)">
+    <path d="M-39 28C-85 25-72-32-37-23C-27-76 45-58 45-22C93-12 70 33 43 28Z"/>
+    <path class="g" d="M-33-6H28L18-15M32 10H-26L-16 19"/>
+  </g>
+  <text x="584" y="553" class="sub">Cloudflare</text><text x="584" y="584" class="h">Pages 代理</text>
+  <text x="584" y="735" class="sub">原样转发请求</text>
+  <text x="584" y="770" class="small">本地直连 Worker</text>
+  <path class="flow" d="M675 668H751"/>
+</g>
+<g class="sketch g"><path d="M770 516Q1030 512 1290 516L1293 835Q1039 839 769 835ZM781 525L1281 524M779 528V817"/></g>
+<g class="mid">
+  <text x="1030" y="575" class="h mint">Cloudflare Worker</text>
+  <path class="bar" d="M806 599H1254"/>
+  <text x="1030" y="644">按入口验权，核对文章与段落</text>
+  <text x="1030" y="697">检查限额和预算，查找缓存</text>
+  <text x="1030" y="750">用公开语料生成回答，核对引用</text>
+  <text x="1030" y="804" class="small mint">公开检索 /api/search 可直接查原文</text>
+  <path class="flow" d="M1309 627Q1402 623 1500 627"/>
+  <text x="1404" y="570" class="small mint">未命中缓存</text>
+  <text x="1404" y="603" class="small">问题＋公开文章</text>
+  <path class="goldflow" d="M1500 732Q1400 737 1309 732"/>
+  <text x="1404" y="775" class="small gold">回答＋来源编号</text>
+  <g class="sketch" transform="translate(1612 644)">
+    <path d="M-52-47H52V47H-52ZM-35-31H35V31H-35ZM-30-47V-64M0-47V-64M30-47V-64M-30 47V64M0 47V64M30 47V64M-52-26H-70M-52 0H-70M-52 26H-70M52-26H70M52 0H70M52 26H70"/>
+    <path class="g" d="M-22 13L-5-15 7 11 22-13M-22-12L6 11"/>
+  </g>
+  <text x="1612" y="758" class="h">DeepSeek</text>
+  <text x="1612" y="798" class="small rose">不接收留资表单</text>
+</g>
+<path class="goldflow" d="M822 849V889H195Q121 889 121 838"/>
+<path class="goldflow" d="M198 889Q48 889 48 781V603H66"/>
+<text x="477" y="875" class="sub gold mid">返回回答、引用和追问建议</text>
+<text x="1530" y="881" class="sub mid">服务不可用时，网页仍可阅读预置回答</text>
+<path class="bar" d="M62 947H953M1144 947H1738"/>
+<path class="roseflow" d="M1040 848V989"/>
+<text x="1062" y="914" class="small rose">读写</text>
+<!-- Private data -->
+<text x="73" y="997" class="tag rose">三  信息保存在哪里</text>
+<g class="sketch p" transform="translate(80 1042)">
+  <path d="M0 0H82V105H0ZM14 21H64M14 40H60M14 59H49M13 77H27V91H13Z M15 82L22 88 36 73"/>
+</g>
+<text x="190" y="1057" class="h">网页自愿留资</text>
+<text x="190" y="1100">第三答后邀请一次，可跳过</text>
+<text x="190" y="1142">称呼或联系方式至少填一项</text>
+<text x="190" y="1184" class="small">浏览器只存凭证与称呼，支持清除</text>
+<path class="roseflow" d="M550 1105Q631 1100 708 1105"/>
+<text x="628" y="1053" class="small rose mid">同意后提交</text>
+<text x="628" y="1083" class="small mid">/api/lead</text>
+<g class="sketch p" transform="translate(797 1098)">
+  <ellipse cy="-62" rx="59" ry="19"/>
+  <path d="M-59-62V54C-58 81 58 81 59 54V-62M-59-26C-52 0 49 0 59-26M-59 13C-52 39 49 39 59 13"/>
+</g>
+<text x="894" y="1035" class="h rose">Worker 与 KV 存储</text>
+<text x="894" y="1086">留资和凭证 90 天</text>
+<text x="894" y="1129">问题日志 30 天 · 回答缓存 7 天</text>
+<text x="894" y="1173" class="small">按 IP 哈希限流 · 按月估算费用</text>
+<path class="roseflow" d="M1415 1105H1296"/>
+<text x="1353" y="1083" class="small rose mid">管理凭证</text>
+<text x="1568" y="1057" class="h mid">作者管理</text>
+<text x="1568" y="1110" class="mid">查看或删除留资</text>
+<text x="1568" y="1152" class="small mid">删除后凭证失效</text>
+<path class="sketch y thin" d="M1456 1166Q1564 1172 1678 1164"/>
+<g class="sketch thin" transform="translate(65 1221)">
+  <path d="M0 0L101-2 102 11 2 13Z" fill="#f4efcb"/><path d="M119 0L185-1 184 11 121 12Z" fill="#ffb6a4"/>
+  <path d="M200 1L280-2 279 10 201 13Z" fill="#9aead5"/>
+</g>
+<text x="1730" y="1226" class="small" text-anchor="end">本地验收版  ·  生产开关默认关闭</text>
+</svg>

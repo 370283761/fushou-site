@@ -1,0 +1,19 @@
+<section class="frame workshop atlas">
+  <a class="breadcrumb" href="index.html#works">← 作品与手记</a>
+  <h1>公开外脑</h1>
+  <p class="intro">@@COUNT@@ 篇文章，@@NODES@@ 个段落。点开查看原文。</p>
+  <div class="finder" hidden>
+    <label for="find" class="sr-only">搜索原文段落</label>
+    <input type="search" id="find" placeholder="搜索段落、章节或文章名" autocomplete="off" maxlength="80">
+  </div>
+  <div class="corpus" id="all">
+    <nav class="facet" aria-label="按文章筛选">@@FILTERS@@</nav>
+    <div class="excerpts">
+      <div class="results"><span role="status" id="result-count">@@NODES@@ 个段落</span><button type="button" id="reset-filter" hidden>清除筛选 ×</button></div>
+      <aside id="connections" hidden><span>跨篇探索</span><div></div></aside>
+      <div class="matches">@@EXCERPTS@@</div>
+      <p id="no-match" hidden>没找到匹配的段落。可以缩短关键词，或清除筛选再试。</p>
+      <button type="button" id="more-blocks" class="launch" hidden>显示更多段落 ↓</button>
+    </div>
+  </div>
+</section>

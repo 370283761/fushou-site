@@ -3,7 +3,7 @@
 //   GET  /api/health
 //   POST /api/lead           留资，返回 Bearer token（90 天）
 //   GET  /api/lead/me        校验 token
-//   POST /api/ask            在线问答，需要 Authorization: Bearer <token>
+//   POST /api/ask            在线问答，按 Web 访客开关鉴权
 //   GET  /api/search?q=      关键词检索（公开，无需留资）
 //   POST /mcp                MCP 工具（ask_site 需要 token；其余只读工具公开）
 //   GET  /api/admin/leads    作者查看留资（Authorization: Bearer <ADMIN_TOKEN>）
@@ -12,7 +12,7 @@ import { executeAsk, getBudgetInfo } from './ask.js';
 import { loadCorpus } from './corpus.js';
 import { searchSources } from './search.js';
 import { handleMcp } from './mcp.js';
-import { createLead, checkLeadToken, listLeads, deleteLead, PRIVACY_VERSION } from './leads.js';
+import { createLead, checkLeadToken, listLeads, deleteLead, policy, PRIVACY_VERSION } from './leads.js';
 import { extractBearer } from './auth.js';
 import { json, getClientIp, envInt } from './util.js';
 
@@ -91,6 +91,7 @@ export default {
 
     try {
       if (url.pathname === '/api/health' && method === 'GET') {
+        if (env.ASK_MODE === 'off') return json({ok:false,code:'disabled'},503,cors);
         if (!env.DEEPSEEK_API_KEY || !env.SESSION_SECRET || !env.KV) {
           return json({ ok: false, code: 'not_configured', message: '在线问答还没有配置完整' }, 503, cors);
         }
@@ -100,7 +101,8 @@ export default {
         } catch (e) {
           return json({ ok: false, code: 'site_unavailable', message: '读不到站内文章' }, 503, cors);
         }
-        const budget = await getBudgetInfo(env);
+        const budget = await getBudgetInfo(env).catch(() => null);
+        if (!budget) return json({ok:false,code:'quota_unavailable'},503,cors);
         return json(
           {
             ok: true,
@@ -109,7 +111,7 @@ export default {
             articles: (corpus.articles || []).length,
             sources: (corpus.sources || []).length,
             updated: corpus.site?.updated || '',
-            lead_required: true,
+            ...policy(env),
             lead_ttl_days: envInt(env, 'LEAD_TTL_DAYS', 90),
             privacy_version: PRIVACY_VERSION,
             budget,
@@ -183,7 +185,7 @@ export default {
               health: 'GET /api/health',
               lead: 'POST /api/lead',
               lead_me: 'GET /api/lead/me',
-              ask: 'POST /api/ask (requires Authorization: Bearer <lead token>)',
+              ask: policy(env).lead_required ? 'POST /api/ask (full lead token)' : 'POST /api/ask (guest)',
               search: 'GET /api/search?q=',
               mcp: 'POST /mcp',
             },

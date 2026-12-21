@@ -4,25 +4,40 @@ import { createLeadToken, verifyLeadToken } from './auth.js';
 import { hashIp, checkLeadGuards } from './store.js';
 import { envInt } from './util.js';
 
-export const PRIVACY_VERSION = '2026-12-18-v1';
+export const PRIVACY_VERSION = '2026-12-21-v2';
 
-function cleanText(value, max) {
-  return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max + 1);
+export function policy(env) {
+  const guest = env.WEB_GUEST_ENABLED === 'true';
+  return {
+    lead_required: !guest, web_guest_enabled: guest, mcp_ask_requires_lead: true,
+    soft_lead_enabled: guest && env.SOFT_LEAD_ENABLED === 'true',
+  };
 }
 
 export function validateLead(input) {
-  const src = input && typeof input === 'object' ? input : {};
+  const {kind='full', consent, ...fields} = input || {};
   const errors = [];
-  const name = cleanText(src.name, 40);
-  const contact = cleanText(src.contact, 100);
-  const note = cleanText(src.note, 200);
-  if (!name) errors.push('请填写称呼。');
-  else if ([...name].length > 40) errors.push('称呼最多 40 个字。');
-  if (!contact) errors.push('请填写邮箱或微信号。');
-  else if ([...contact].length < 3 || [...contact].length > 100) errors.push('联系方式需要 3–100 个字符。');
-  if (src.consent !== true) errors.push('需要勾选同意《留资与隐私说明》。');
-  if ([...note].length > 200) errors.push('想聊什么最多 200 个字。');
-  return { ok: errors.length === 0, errors, clean: { name, contact, note } };
+  if (!['soft','full'].includes(kind)) errors.push('不支持的提交类型。');
+  function clean(key,limit,label) {
+    const value = fields[key] ?? '';
+    if (typeof value !== 'string') { errors.push(label+'格式不正确。'); return ''; }
+    const text = value.trim().replace(/\s+/g, ' ');
+    if ([...text].length > limit) errors.push(label+'最多 '+limit+' 个字。');
+    return text;
+  }
+  const name = clean('name',40,'称呼');
+  const contact = clean('contact',100,'联系方式');
+  const note = clean('note',200,'想聊什么');
+  if (kind === 'soft') {
+    if (!name && !contact) errors.push('请填写称呼或联系方式。');
+    if (note) errors.push('此表单仅接受称呼和联系方式。');
+  } else {
+    if (!name) errors.push('请填写称呼。');
+    if (!contact) errors.push('请填写邮箱或微信号。');
+  }
+  if (contact && [...contact].length < 3) errors.push('联系方式至少需要 3 个字符。');
+  if (consent !== true) errors.push('需要勾选同意《留资与隐私说明》。');
+  return {ok: !errors.length, errors, clean:{kind,name,contact,note}};
 }
 
 export async function checkLeadToken(token, env) {
@@ -33,6 +48,7 @@ export async function checkLeadToken(token, env) {
   if (!raw) return { ok: false, reason: 'expired' };
   try {
     const lead = JSON.parse(raw);
+    if (lead?.id !== payload.lid) return {ok:false, reason:'invalid'};
     return { ok: true, lead, payload };
   } catch (e) {
     return { ok: false, reason: 'invalid' };
@@ -42,6 +58,9 @@ export async function checkLeadToken(token, env) {
 export async function createLead(input, env, ip = 'unknown') {
   if (!env.KV || !env.SESSION_SECRET) {
     return { ok: false, status: 503, error: { code: 'not_configured', message: '留资功能还没有配置好，请稍后再试。' } };
+  }
+  if (input?.kind === 'soft' && !policy(env).soft_lead_enabled) {
+    return {ok:false,status:403,error:{code:'soft_disabled',message:'邀请暂未开放，可以继续提问。'}};
   }
   const v = validateLead(input);
   if (!v.ok) return { ok: false, status: 400, error: { code: 'invalid_lead', message: v.errors[0], fields: v.errors } };
@@ -54,6 +73,7 @@ export async function createLead(input, env, ip = 'unknown') {
   const id = crypto.randomUUID();
   const lead = {
     id,
+    kind: v.clean.kind,
     name: v.clean.name,
     contact: v.clean.contact,
     note: v.clean.note,

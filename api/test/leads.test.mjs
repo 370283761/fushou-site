@@ -95,3 +95,19 @@ test('listLeads returns stored leads sorted newest first', async () => {
   assert.equal(leads.length, 2);
   assert.ok(leads[0].created_at >= leads[1].created_at);
 });
+
+test('soft requires opt-in and at least one bounded field, never weakens legacy checks',async ()=>{
+  const e=env();
+  const soft={kind:'soft',consent:true};
+  assert.equal((await createLead({...soft,name:'A'},e)).ok,false);
+  e.WEB_GUEST_ENABLED=e.SOFT_LEAD_ENABLED='true';
+  for (const patch of [{name:'甲'},{contact:'abc@example.org'}]) {
+    const r=await createLead({...soft,...patch},e);
+    assert.equal(r.ok,true);
+    assert.equal((await checkLeadToken(r.body.token,e)).lead.kind,'soft');
+    assert.equal('contact' in r.body,false);
+  }
+  for (const patch of [{name:' '},{name:'乙',consent:false},{contact:'a'.repeat(101)},{name:'😀'.repeat(41)},{name:{}},{kind:'other',...valid}])
+    assert.equal((await createLead({...soft,...patch},e)).status,400);
+  assert.equal((await createLead({name:'甲',consent:true},e)).status,400);
+});

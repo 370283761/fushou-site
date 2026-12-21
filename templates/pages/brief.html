@@ -1,0 +1,22 @@
+<section class="frame workshop briefing">
+  <a class="breadcrumb" href="index.html#works">← 作品与手记</a>
+  <h1>Agent 任务单</h1>
+  <p class="intro">交给 AI 之前，先写清楚目标、边界和验收方法。填好后把任务单复制给 Agent。内容仅在本页处理。</p>
+  <a href="articles/ai-and-teams.html" class="story">读这套方法的来历 <span aria-hidden="true">→</span></a>
+  <noscript><p>启用 JavaScript 后可编辑和导出任务单。</p></noscript>
+  <div id="briefing" hidden>
+    <div class="brief-fields">
+      <div class="presets"><label for="scenario">从一个例子开始</label>
+        <select id="scenario"><option value="blank">空白任务</option><option value="release">验收一个产品原型</option><option value="reading">整理一篇阅读笔记</option></select>
+      </div>
+      <label>01　目标<textarea rows="3" id="goal" placeholder="做给谁，解决什么问题，最终交付什么？"></textarea></label>
+      <label>02　边界<textarea rows="3" id="scope" placeholder="哪些可以直接决定？哪些要先问我？哪些不能碰？"></textarea></label>
+      <label>03　验收<textarea rows="3" id="accept" placeholder="我要看到什么结果，才能确认这次做对了？"></textarea></label>
+    </div>
+    <div class="brief-sheet">
+      <h2>交给 Agent 的任务单</h2><pre id="brief-text"></pre>
+      <div class="brief-controls"><button type="button" class="launch" id="copy-brief">复制任务单</button><button type="button" class="story" id="save-brief">下载 Markdown ↓</button></div>
+      <p id="brief-tip" role="status"></p>
+    </div>
+  </div>
+</section>

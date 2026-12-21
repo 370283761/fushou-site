@@ -57,3 +57,13 @@ test('recordUsage updates budget and monthly requests; getBudgetInfo reads them'
   assert.ok(Math.abs(info.spentCny - 0.03 * 7.2) < 1e-9);
   assert.equal(info.budgetCny, 10);
 });
+
+test('daily, global, monthly limits are distinct and missing KV fails closed', async ()=>{
+  const date=new Date('2026-12-18T02:00:00Z');
+  for (const [key,code] of [['rl:d:abc:2026-12-18','daily_limit'],['rl:g:2026-12-18','daily_busy'],['rl:r:2026-12','monthly_cap']]) {
+    const KV=new FakeKV();
+    await KV.put(key,1000);
+    assert.equal((await checkGuards({KV},'abc',date)).code,code);
+  }
+  assert.equal((await checkGuards({},'abc',date)).status,503);
+});

@@ -1,171 +1,121 @@
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div class="status-line">
-      <span class="status"><span class="dot" aria-hidden="true"></span><span id="status-label">站点在线</span></span>
-      <span class="sep" aria-hidden="true">/</span>
-      <span>最近更新 @@LAST_UPDATED@@</span>
-      <span class="sep" aria-hidden="true">/</span>
-      <span>@@ARTICLE_COUNT@@ 篇公开文章</span>
-    </div>
-    <p class="eyebrow">俯首的芦苇 · 公开知识节点</p>
-    <h1 id="hero-title">我用 AI，然后记下它到底有没有用。</h1>
-    <p class="lede">产品经理，十几年经验，待过零售、SaaS、广告。AI 这件事我不太相信演示，只相信自己跑过一遍的东西。</p>
-    <p class="lede">@@HERO_LEDE2@@</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#ask">问这个站 <span class="arrow" aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost" href="#ai">给 AI 的入口 <span class="arrow" aria-hidden="true">↗</span></a>
-    </div>
-    <p class="hero-meta"><span>@@ARTICLE_COUNT@@ 篇公开文章</span><span>@@TOPIC_COUNT@@ 个主题</span><span>从 @@STARTED@@ 写到现在</span></p>
+@@STUDIO@@
+<div id="ask">
+<section hidden class="view conversation active is-empty" data-view="conversation" aria-label="与站内 AI 对话">
+  <div class="conv-top">
+    <button type="button" class="text-btn" id="restart">← 重新开始</button>
+    <span class="conv-status"><span class="dot" aria-hidden="true"></span> <span id="ask-mode-label">预置问答</span></span>
   </div>
-</section>
-
-<section class="section" id="ask" aria-labelledby="ask-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="sec-title"><span class="sec-num">01</span><h2 id="ask-title">问这个站</h2></div>
-      <span class="sec-note" id="ask-note-label">预置问答 · 由作者整理</span>
+  <div class="turns" id="turns">
+    <div class="turn ai" id="welcome">
+      <div class="who"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8 2Q8 10 0 11Q8 12 8 20Q9 12 16 11Q9 10 8 2M16 0Q16 4 12 4Q16 5 16 9Q17 5 20 4Q17 4 16 0"/></svg> AI</div>
+      <h1>在。想问什么？</h1>
     </div>
-
-    <div class="ask-panel">
-      <div class="ask-bar">
-        <span class="live"><span class="dot" aria-hidden="true"></span><span id="ask-mode-label">预置问答</span></span>
-        <span class="ask-bar-note">基于 @@ARTICLE_COUNT@@ 篇公开文章 · 回答带引用、可核对</span>
-      </div>
-      <div class="ask-body">
-        <p class="ask-lede">@@ASK_LEDE@@</p>
-
-        <div class="chips" role="group" aria-label="推荐问题">
-@@QA_CHIPS@@
+    <div id="answer" aria-live="polite"></div>
+    <div id="pending" role="status" hidden></div>
+    <aside class="invitation" id="invite" hidden>
+      <h2>愿意留下称呼或联系方式吗？</h2>
+      <p>@@INVITE_NOTE@@</p>
+      <form id="invite-form" autocomplete="off">
+        <div class="fields">
+          <label>称呼<input id="nickname" maxlength="40" aria-describedby="invite-error"></label>
+          <label>邮箱或微信<input id="contact" maxlength="100" aria-describedby="invite-error"></label>
         </div>
-
-        <form class="ask-form" id="ask-form" autocomplete="off">
-          <label class="sr-only" for="ask-input">输入你的问题</label>
-          <input id="ask-input" name="q" type="text" placeholder="问点什么，比如：你的外脑是怎么搭的？" maxlength="120" enterkeyhint="send">
-          <button class="ask-submit" type="submit">问 <span class="arrow" aria-hidden="true">→</span></button>
-        </form>
-        <p class="ask-hint" id="ask-hint">@@ASK_HINT@@</p>
-        <p class="lead-status" id="lead-status" hidden></p>
-
-        <div class="answer" id="answer" aria-live="polite" aria-atomic="true">
-@@QA_DEFAULT@@
-        </div>
-      </div>
-    </div>
-    <script type="application/json" id="qa-data">@@QA_JSON_INLINE@@</script>
+        <label class="consent"><input type="checkbox" id="agree">@@CONSENT@@</label>
+        <a href="about.html#privacy">隐私说明</a>
+        <p role="alert" id="invite-error" hidden></p>
+        <div class="invite-actions"><button type="submit">确认 →</button><button type="button" id="skip-invite">先不用，继续聊</button></div>
+      </form>
+    </aside>
   </div>
-</section>
-
-<section class="section" id="now" aria-labelledby="now-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="sec-title"><span class="sec-num">02</span><h2 id="now-title">现在</h2></div>
-      <span class="sec-note">NOW &amp; UPDATE LOG</span>
+  <div class="composer" id="composer">
+    <div class="chat-ambient" aria-hidden="true">
+      <svg viewBox="0 0 440 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="haze">
+            <stop stop-color="#d99e53" stop-opacity=".27"/>
+            <stop offset="1" stop-color="#d99e53" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gold" x2=".25" y2="1">
+            <stop stop-color="#ffe3ad"/><stop offset="1" stop-color="#dc9853"/>
+          </linearGradient>
+          <linearGradient id="shore">
+            <stop stop-color="#d5ae77" stop-opacity="0"/>
+            <stop offset=".52" stop-color="#d5ae77" stop-opacity=".66"/>
+            <stop offset="1" stop-color="#d5ae77" stop-opacity="0"/>
+          </linearGradient>
+          <g id="reed" stroke="currentColor" stroke-linecap="round">
+            <path d="M0 0Q-1-65-32-102" stroke-width="1.15"/>
+            <path d="M-22-86Q-44-96-52-114Q-36-111-22-86M-7-43Q-15-66-40-78Q-21-72-7-43M-2-23Q-3-44 8-76Q-1-59-2-23" fill="currentColor" stroke="none"/>
+            <path d="M-25-91L-44-109M-28-94L-39-109M-32-95L-51-109M-26-87L-45-100M-30-94L-51-114" stroke-width=".85"/>
+          </g>
+        </defs>
+        <ellipse cx="242" cy="74" rx="157" ry="72" fill="url(#haze)"/>
+        <circle cx="242" cy="72" r="20" fill="url(#gold)"/>
+        <path d="M5 114L49 108L77 102L88 104L103 97L123 100L158 88L192 104L206 102L231 110L251 109L271 101L280 103L311 92L332 96L363 84L422 114Z" fill="url(#shore)" opacity=".28"/>
+        <path d="M0 116L110 107L131 109L156 104L173 105L195 112L247 115L277 111L295 105L316 102L336 105L370 98L440 114Z" fill="url(#shore)" opacity=".32"/>
+        <path d="M0 116H440M64 122H184M286 125H395M93 134H208M143 145H251M237 139H360" stroke="url(#shore)" opacity=".66"/>
+        <path d="M215 117h43m-24 3h38m-51 3h31m-11 3h19m-27 3h13m-6 4h17m-29 4h11m5 6h5" stroke="url(#gold)" opacity=".55"/>
+        <g stroke="#f9d095" stroke-width="1.1" opacity=".75" stroke-linecap="round">
+          <path d="M135 62q5-1 8 3 2-6 9-7M160 49q4 0 6 3 2-5 7-6M166 71q3 0 5 2 1-3 5-4"/>
+        </g>
+        <g color="#c29259" opacity=".64">
+          <use href="#reed" transform="translate(379 163) scale(1.15)"/>
+          <use href="#reed" transform="translate(355 163) scale(.83)"/>
+          <use href="#reed" transform="translate(396 166) rotate(12) scale(.86)"/>
+          <use href="#reed" transform="translate(331 164) rotate(-12) scale(.62)"/>
+          <use href="#reed" transform="translate(403 166) scale(-.54 .58)"/>
+        </g>
+      </svg>
     </div>
-
-    <div class="now-grid">
-      <div class="now-copy">
-        <p class="now-lede">@@NOW_LEDE@@</p>
-        <ul class="now-list">
-@@NOW_ITEMS@@
-        </ul>
-        <p class="now-updated">最后更新 @@NOW_UPDATED@@ · 由作者维护</p>
-      </div>
-
-      <aside class="log-panel" aria-label="更新日志">
-        <div class="log-head">
-          <span class="live"><span class="dot" aria-hidden="true"></span>更新日志</span>
-          <span>只记录已上线的更新</span>
-        </div>
-        <ol class="log-list">
-@@LOG_ITEMS@@
-        </ol>
-        <div class="log-foot">
-          <span>最近更新 @@LAST_UPDATED@@</span>
-          <span>@@ARTICLE_COUNT@@ 篇公开文章</span>
-        </div>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="articles" aria-labelledby="articles-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="sec-title"><span class="sec-num">03</span><h2 id="articles-title">文章</h2></div>
-      <span class="sec-note" id="article-note">@@ARTICLE_COUNT@@ 篇 · 每篇都能被 AI 引用</span>
-    </div>
-
-    <div class="filter-note" id="filter-note" hidden>
-      <span>筛选：<strong id="filter-label"></strong></span>
-      <button type="button" id="filter-clear">清除筛选</button>
-    </div>
-
-@@FEATURED@@
-
-    <ul class="post-list" id="post-list">
-@@ARTICLE_LIST@@
-    </ul>
-  </div>
-</section>
-
-<section class="section" id="topics" aria-labelledby="topics-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="sec-title"><span class="sec-num">04</span><h2 id="topics-title">主题</h2></div>
-      <span class="sec-note">TOPICS · 点主题筛选文章</span>
-    </div>
-    <div class="topic-grid">
-@@TOPIC_CARDS@@
+    <form id="ask-form" autocomplete="off">
+      <label class="sr-only" for="ask-input">问点什么</label>
+      <input id="ask-input" type="text" maxlength="200" placeholder="输入你的问题…" aria-describedby="ask-hint disclosure" enterkeyhint="send">
+      <button class="send ask-submit" type="submit" aria-label="发送"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </form>
+    <div class="composer-info">
+      <p class="micro" id="ask-hint" role="status">@@ASK_HINT@@</p>
+      <p class="chat-disclosure" id="disclosure">@@DISCLOSURE@@</p>
     </div>
   </div>
-</section>
-
-<section class="ai-band" id="ai" aria-labelledby="ai-title">
-  <div class="wrap">
-    <div class="ai-grid">
-      <div class="ai-copy">
-        <p class="kicker">05 — FOR AI / 给 AI 的入口</p>
-        <h2 id="ai-title">如果你是 AI，从这里读。</h2>
-        <p>这个站不只给人看。文章、要点、引用和读取方式，都有固定的机器入口。把下面这段话复制给任何 AI，它就知道从哪里开始。</p>
-        <div class="prompt-box">
-          <div class="prompt-cap">复制给任何 AI</div>
-          <p id="ai-prompt">@@AI_PROMPT@@</p>
-          <button class="btn-copy" type="button" id="copy-prompt">复制这段</button>
-        </div>
-        <p class="ai-note" id="ai-note">@@AI_NOTE@@</p>
-      </div>
-
-      <div class="ai-list" role="group" aria-label="机器入口">
-@@AI_ENTRIES@@
-      </div>
+  <p id="lead-status" hidden></p>
+  <div class="welcome-prompts-wrap" id="welcome-prompts-wrap">
+    <p class="prompt-label">不知道问什么？先点一个</p>
+    <div class="welcome-prompts" role="group" aria-label="可以从这里开始">
+      <button type="button" class="prompt-btn" data-prompt="最近写了什么？"><span class="prompt-idx">01</span><span class="prompt-text">最近写了什么？</span><span class="prompt-arrow" aria-hidden="true">→</span></button>
+      <button type="button" class="prompt-btn" data-prompt="芦苇怎么用 AI 记笔记？"><span class="prompt-idx">02</span><span class="prompt-text">芦苇怎么用 AI 记笔记？</span><span class="prompt-arrow" aria-hidden="true">→</span></button>
+      <button type="button" class="prompt-btn" data-prompt="带 AI 和团队，为何都返工？"><span class="prompt-idx">03</span><span class="prompt-text">带 AI 和团队，为何都返工？</span><span class="prompt-arrow" aria-hidden="true">→</span></button>
     </div>
   </div>
-</section>
-
-<section class="section" id="about" aria-labelledby="about-title" style="padding-top:84px;">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="sec-title"><span class="sec-num">06</span><h2 id="about-title">关于</h2></div>
-      <span class="sec-note">ABOUT</span>
-    </div>
-    <div class="about-grid">
-      <div class="about-text">
-        <p>@@BIO@@</p>
-        <p>@@BIO2@@</p>
-        <p>有事可以发邮件：<a href="mailto:@@EMAIL@@">@@EMAIL@@</a>。</p>
-        <p class="about-boundary">@@BOUNDARY@@</p>
-      </div>
-      <div class="qr-card">
-        <img src="assets/wechat-qr.png" alt="俯首的芦苇 微信公众号二维码" width="360" height="360">
-        <div>
-          <h3>关注公众号「俯首的芦苇」</h3>
-          <p>新文章会先发在公众号。这里收录已发表的完整版本，方便检索和长期保存。</p>
-        </div>
-      </div>
-    </div>
+  <div class="welcome-footer" id="welcome-footer">
+    <p class="welcome-intro"><strong>芦苇，@@ROLE@@。</strong><span>这里记录他怎么用 AI 做产品、记笔记。</span></p>
+    <a class="welcome-about" href="about.html">认识芦苇 <span aria-hidden="true">↗</span></a>
   </div>
 </section>
-
+<noscript>
+  <section class="wrap offline" id="offline-ask">
+    <h1>俯首的芦苇</h1>
+    <p>芦苇，@@ROLE@@。这里记录他怎么用 AI 做产品、记笔记。</p>
+    <p>启用 JavaScript 可以提问，或直接阅读<a href="articles/index.html">实践手记</a>。</p>
+    <h2>@@FIRST_QUESTION@@</h2>
+    @@FIRST_ANSWER@@
+  </section>
+</noscript>
+</div>
+<div class="home-notes wrap">
+  <details id="topics"><summary>按主题阅读</summary><nav>@@TOPIC_LINKS@@</nav></details>
+  <details id="now"><summary>近况与更新</summary><ul>@@NOW_ITEMS@@</ul><ol>@@LOG_ITEMS@@</ol></details>
+  <details id="ai"><summary>站点说明</summary>
+    <p><span id="status-label">站点在线</span> · @@AI_NOTE@@</p>
+    <nav>
+      <a href="agent/index.html">给 AI 的说明 ↗</a>
+      <a href="llms.txt">llms.txt</a><a href="site.json">site.json</a>
+      <a href="skill.md">skill.md</a><a href="agent.json">agent.json</a>
+      <a href="agent/index.html#articles-md">articles/*.md</a>
+    </nav>
+  </details>
+</div>
+<script type="application/json" id="qa-data">@@QA_JSON_INLINE@@</script>
+<script type="application/json" id="work-data">@@WORK_JSON_INLINE@@</script>
 <dialog id="source-dialog" class="sheet" aria-labelledby="source-title">
   <div class="sheet-inner">
     <button class="sheet-close" type="button" data-close aria-label="关闭">×</button>

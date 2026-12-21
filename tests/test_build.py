@@ -28,6 +28,70 @@ class BuildContentTests(unittest.TestCase):
         self.assertEqual(len(self.content["topics"]), 3)
         self.assertEqual(len(self.qa["items"]), 4)
 
+    def test_access_policy_and_machine_files(self):
+        for guest in (True, False):
+            site = dict(self.site, api_base="http://127.0.0.1:8788", stage="P1", has_api=True, web_guest=guest)
+            files = B.build_machine(site, self.articles, self.content["topics"], self.qa, self.content["log"])
+            policy = ["/mcp:ask_site"] if guest else ["/api/ask", "/mcp:ask_site"]
+            agent = json.loads(files["agent.json"])
+            self.assertEqual(agent["lead"]["required_for"], policy)
+            self.assertEqual(json.loads(files["site.json"])["ai"]["lead"]["required_for"], policy)
+            self.assertTrue(agent["mcp"]["ask_site_requires_lead_token"])
+            self.assertEqual("网页可以匿名提问" in B.build_about(site), guest)
+            self.assertEqual("允许匿名" in files["skill.md"], guest)
+            self.assertEqual("网页可匿名" in B.build_agent(site,self.articles), guest)
+
+    def test_studio_sources(self):
+        home = B.studio_home(self.site, self.articles)
+        atlas = B.build_tool(self.site, self.articles, "atlas")
+        self.assertIn(self.site["tagline"] + "。", home)
+        self.assertIn(self.site["tagline"] + "。", B.build_about(self.site))
+        self.assertEqual(home.count('data-work="tool"'), 3)
+        self.assertEqual(home.count('data-work="note"'), len(self.articles))
+        self.assertEqual(atlas.count('class="fragment"'), 139)
+        for group in B.atlas_groups(self.articles):
+            self.assertIn(f'html#{group["slug"]}"', home)
+            for block in group["blocks"]:
+                link = f'href="articles/{group["slug"]}.html#{block["id"]}"'
+                self.assertEqual(atlas.count(link), 1)
+        unsafe = copy.deepcopy(self.articles)
+        first = next(b for b in unsafe[0]["blocks"] if b["type"] == "paragraph")
+        first["text"] = "</script><b>"
+        self.assertNotIn("</script><b>", B.studio_home(self.site, unsafe))
+
+    def test_night_welcome(self):
+        page = B.build_home(self.site, self.articles, self.content["topics"], self.qa, self.content["log"])
+        self.assertEqual(page.count('class="prompt-btn"'), 3)
+        self.assertIn('<h1>在。想问什么？</h1>', page)
+        self.assertIn('id="answer" aria-live="polite"></div>', page)
+        self.assertLess(page.index('id="ask-input"'), page.index('class="prompt-btn"'))
+        self.assertIn('<noscript>', page)
+        self.assertIn('href="articles/index.html"', page)
+        self.assertNotIn('id="hero-title"', page)
+        self.assertIn('href="about.html#privacy"', page)
+
+    def test_identity_and_privacy_in_both_modes(self):
+        self.assertEqual(self.site["author"]["role"], "AI 探索者")
+        for api in ("", "http://127.0.0.1:8788"):
+            page = B.build_about(dict(self.site, api_base=api))
+            self.assertIn('id="privacy"', page)
+            self.assertIn("产品总监", page)
+            self.assertIn("mailto:" + self.site["email"], page)
+            self.assertIn("wechat-qr.png", page)
+
+    def test_real_works_and_relative_navigation(self):
+        archive = B.build_articles_index(self.site, self.articles, self.content["topics"])
+        self.assertIn("<h1>实践手记</h1>", archive)
+        positions = []
+        for article in self.articles:
+            positions.append(archive.index('href="' + article["slug"] + '.html"'))
+            page = B.build_article(self.site, article, self.articles)
+            self.assertIn('src="../' + article["cover"] + '"', page)
+            self.assertIn('href="../index.html#ask"', page)
+            self.assertIn('href="../articles/index.html"', page)
+            self.assertIn('href="' + article["slug"] + '.md"', page)
+        self.assertEqual(positions, sorted(positions))
+
     def test_article_prose_matches_legacy_baseline(self):
         for slug, exp in self.fixture.items():
             with self.subTest(slug=slug):

@@ -37,3 +37,6 @@ TOKEN_TTL_DAYS = "90"
 LEAD_PER_IP_PER_HOUR = "5"
 LEAD_PER_IP_PER_DAY = "20"
 LEAD_GLOBAL_DAILY_CAP = "50"
+# Web guests may ask directly. MCP ask_site still requires a full lead.
+WEB_GUEST_ENABLED = "true"
+SOFT_LEAD_ENABLED = "true"

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 340">
+<defs>
+ <radialGradient id="back"><stop stop-color="#37635b"/><stop offset="1" stop-color="#112e2c"/></radialGradient>
+ <pattern id="grid" width="66" height="33" patternUnits="userSpaceOnUse"><path d="M0 0L66 33M0 33L66 0" stroke="#87dac7" stroke-width=".9" opacity=".26"/></pattern>
+ <pattern id="stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V5" stroke="#8be1c8" stroke-width="2"/></pattern>
+ <g id="page" stroke-linejoin="round" stroke="#9adac6" stroke-width="1.5">
+ <path fill="#132d2b" d="M130 116L326 21 518 116 322 214 130 119Z"/>
+ <path fill="#2b564c" d="M130 116L326 17 518 113 322 211Z"/>
+ <path fill="url(#stripe)" opacity=".45" d="M130 116L326 17 518 113 322 211Z"/>
+ </g>
+ <filter id="noise"><feTurbulence baseFrequency=".4" numOctaves="3"/></filter>
+</defs>
+<path fill="url(#back)" d="M0 0H640V340H0Z"/><path fill="url(#grid)" d="M0 0H640V340H0Z"/>
+<path fill="none" stroke="#94e0bc" stroke-width="1.5" stroke-dasharray="6 6" d="M130 45V267M518 44V270M322 303V340M325 16V0"/>
+<use xlink:href="#page" y="100"/><use xlink:href="#page" y="55"/><use xlink:href="#page" y="10"/>
+<g transform="matrix(.96 -.48 .96 .48 129 126)">
+ <path fill="#bce4cb" d="M0 0H204V199H0Z"/>
+ <path fill="#164839" d="M22 20H100V38H22Z M22 49H179V52H22Z"/>
+ <g fill="none" stroke="#17594d" stroke-width="3"><path d="M22 68H47V93H22Z M22 108H47V133H22Z M22 148H47V173H22Z"/>
+ <path stroke-width="5" d="M26 78L36 87 52 64M26 118L36 127 52 104"/>
+ <path d="M64 75H180M64 85H130M64 115H180M64 125H161M64 155H180M64 165H137"/></g>
+</g>
+<g fill="#a7eeca"><circle cx="130" cy="126" r="4"/><circle cx="518" cy="123" r="4"/><circle cx="322" cy="221" r="4"/></g>
+<path filter="url(#noise)" opacity=".17" d="M0 0H640V340H0Z"/>
+</svg>

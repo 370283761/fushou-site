@@ -13,19 +13,19 @@
 | 方法 | 路径 | 留资 | 说明 |
 |---|---|---|---|
 | GET | `/api/health` | 否 | 健康检查；返回 `lead_required`、预算用量、语料来源数 |
-| POST | `/api/lead` | — | 留资：`{name, contact, note?, consent:true}`；返回 90 天 Bearer token |
+| POST | `/api/lead` | — | 旧版完整留资或自愿邀请，返回 90 天 Bearer 凭证 |
 | GET | `/api/lead/me` | Bearer | 校验 token，返回称呼与到期时间 |
-| POST | `/api/ask` | Bearer | 在线问答：`{question, article?}`；返回 `answer` / `citations` / `followups` |
+| POST | `/api/ask` | 按网页开关 | `{question, article?, blocks?}`，最多 4 个同一公开文章的段落 ID |
 | GET | `/api/search?q=` | 否 | 站内关键词检索（不调用模型） |
 | POST | `/mcp` | 视工具 | MCP（Streamable HTTP / JSON-RPC）：`search_site`、`get_article`、`get_profile`、`get_updates`、`get_citation`、`ask_site`；只有 `ask_site` 需要 Bearer token |
 | GET | `/api/admin/leads` | `ADMIN_TOKEN` | 作者查看留资（`Authorization: Bearer <ADMIN_TOKEN>`） |
 | DELETE | `/api/admin/leads/<id>` | `ADMIN_TOKEN` | 删除留资；对应 token 立即失效 |
 
-**留资门槛**：真实模型问答（网页 `/api/ask` 与 MCP 的 `ask_site`）必须带有效 token；无 token / token 失效返回 `401 {error:{code:"lead_required"}}`。文章、`/api/search`、MCP 的只读工具、预置问答不需要留资。
+**入口权限**由 Worker 路由决定。开启 WEB_GUEST_ENABLED 后网页可以匿名问答，提供的凭证必须有效。MCP 的 ask_site 始终要求完整留资。邀请凭证即使填写两项也不能用于 MCP。旧记录仍按完整字段识别。健康接口中的 lead_required 表示网页政策，另有 web_guest_enabled、soft_lead_enabled 和 mcp_ask_requires_lead。
 
 ## 留资与隐私
 
-- 必填：`name`（1–40 字）、`contact`（邮箱或微信，3–100 字符）、`consent: true`；选填 `note`（≤200 字，想聊什么/身份）。
+- 完整留资要求称呼（1–40 字）、联系方式（3–100 字符），备注选填（最多 200 字）。自愿提交传 `kind: "soft"`，称呼、联系方式至少填一项。均需 `consent: true`。
 - 存 KV：`lead:data:<id>`，90 天 TTL；含称呼、联系方式、想聊什么、同意时间、隐私版本；**不存 IP / UA**。
 - token：HMAC-SHA256 签名（`SESSION_SECRET`），payload 只有 `{lid, exp}`，90 天有效；服务端问答时还会检查 lead 是否仍存在，所以作者删除留资后 token 立即失效。
 - 问答日志：`log:<ts>:<id>`，30 天 TTL；只含问题文本、是否命中引用、token 数量、费用估算、`lead_id`；不存 IP / UA。
@@ -111,6 +111,7 @@ python3 tools/leads.py list                 # 看留资（自动读 .dev.vars �
 |---|---|---|
 | `SITE_ORIGIN` | GitHub Pages | Worker 拉 site.json / 文章 JSON 的地址 |
 | `ALLOWED_ORIGINS` | `https://370283761.github.io` | 浏览器 CORS 白名单（逗号分隔） |
+| `WEB_GUEST_ENABLED` / `SOFT_LEAD_ENABLED` | true / true | 网页匿名与自愿提交，后者仅在前者开启时生效 |
 | `MODEL` | `deepseek-flash` | DeepSeek 模型 |
 | `MAX_TOKENS` | 1400 | 回答最多 token（含思考）；太小会出现空回答 |
 | `UPSTREAM_TIMEOUT_MS` | 30000 | 上游超时 |

@@ -8,7 +8,7 @@
 - **生成物不要手改**：`index.html`、`about.html`、`articles/*.html|md|json`、`topics/*.html`、`agent/index.html`、`site.json`、`agent.json`、`qa.json`、`changelog.json`、`llms.txt`、`llms-full.txt`、`skill.md`、`sitemap.xml`、`feed.xml` 都由 `tools/build.py` 生成。
 - 改内容改 `content/`，改版式改 `templates/` 或 `assets/`，然后重跑构建与校验。
 - 当前是 **P1 已上线（2026-12-18）**：Worker `https://fushou-site-api.fushou.workers.dev`；对外入口 `https://fushou-site-api.pages.dev`（Pages 透明代理，`api/pages-proxy/_worker.js`）；`content/site.toml` 的 `api_base` 指向 Pages 入口。`api_base` 置空时构建 P0；本地用 `FUSHOU_API_BASE` 指向本地 Worker 运行 P1。P1 有 `/api/ask`、`/api/search`、`/mcp`、留资门槛、限流/预算/日志；没有自动巡检、自动发布、Cron（P2）。
-- **留资门槛**：只有真实模型问答（网页 `/api/ask`、MCP 的 `ask_site`）需要 Bearer token；token 来自 `POST /api/lead`。文章、预置问答、`/api/search`、MCP 只读工具不需要。没有 token / token 失效时服务端必须返回 401 `lead_required`，前端显示留资表单。
+- **Web 和 MCP 分开验权**。WEB_GUEST_ENABLED 默认关闭，开启后网页可匿名提问。失效凭证返回 401，网页可清除后匿名重试一次。MCP ask_site 始终要求有效完整留资，禁止给 kind=soft 的凭证授予此权限。文章、预置问答、搜索、MCP 只读工具公开。
 - **诚实标注**：P1 页面可以写「Agent 在线 / 在线问答」，但 API 异常时必须降级并显示「预置问答（降级）」；不要写「值守中」「自动巡检」「自动发布」等未实现能力。P0 页面不要出现「Agent 在线」。
 - 发布到 `main`（会触发 GitHub Pages 发布）、部署 Worker、对外回复必须由作者确认。
 
@@ -130,7 +130,7 @@ P1 在 `api_base` 非空时生成：`/api/health`、`/api/lead`、`/api/lead/me`
 
 ## P1 留资与隐私（改这块前先读）
 
-- 最小必要字段：`name`（称呼，1–40 字）、`contact`（邮箱或微信，3–100 字符）、`note`（选填，≤200 字）、`consent: true`。不要擅自加身份证、公司、位置等字段；需要加字段先问作者。
+- 未指定 kind 时为完整留资。称呼 1–40 字、邮箱或微信 3–100 字符、选填备注最多 200 字。访客模式和 SOFT_LEAD_ENABLED 均开启时，kind=soft 允许仅填称呼或联系方式。两种提交都要求 consent 为 true。
 - 留资：`POST /api/lead` → `{token, lead_id, name, expires_in_days}`。token 是 HMAC-SHA256 签名的 `{lid, exp}`，放 `Authorization: Bearer`；90 天 TTL；服务端问答时检查 `lead:data:<id>` 是否仍存在，作者删除后立即失效。
 - 存储：`lead:data:<id>`，90 天 TTL；**不存原始 IP/UA**；限流只用 `hashIp(ip + IP_SALT)` 计数。问题日志 `log:<ts>:<id>`，30 天 TTL，只存问题文本、outcome、引用数量、token 用量、费用估算与 `lead_id`；不存回答全文与联系方式。
 - 模型：只发送问题文本与公开文章片段；**称呼与联系方式绝不发送给 DeepSeek**。
@@ -140,9 +140,9 @@ P1 在 `api_base` 非空时生成：`/api/health`、`/api/lead`、`/api/lead/me`
 
 ## 设计要点
 
-- 视觉基线：纸感编辑 + 值班台（暖纸底、墨色、宋体标题、砖红强调、等宽标签）；暗色只用于机器/日志区域。样式在 `assets/style.css`。
+- 视觉基线为夜航 v0.7，深色、宋体、暖月与芦苇。首页先展示可操作的作品，问答保留在 #ask。手记与关于保留真实链接。
 - 首页状态行：P0 写「站点在线」；P1 健康检查通过后由 JS 切为「Agent 在线」；API 异常时降为「站点在线」+「预置问答（降级）」。不要出现「值守中 / 自动巡检 / 自动发布」。
-- 留资 UI：未留资点预置问题或提交自定义问题时，先显示留资表单（称呼、邮箱或微信、选填想聊什么、同意）；提交成功后自动继续原问题；「先看预置问答」可只读静态答案；「清除本机留资」只清 localStorage，服务器记录可发邮件/作者后台删除。
+- 网页仅在第三次成功回答后自愿邀请一次。跳过、继续问或成功提交均不再提示。重开对话不重置访问状态。清除本机记录仅删除本地凭证和称呼。接口关闭或仅支持旧策略时，无凭证访客可阅读预置回答。
 - 无 JS 时：文章正文、主题、首页首条预置问答、AI 入口与关于必须仍可读；P1 页面无 JS 时保持「站点在线 / 预置问答」，不显示留资状态。
 - 写 HTML 时保持语义与可访问性（alt、aria-label、44px 触控目标、键盘可达、`prefers-reduced-motion`）；不要引入外部字体/CDN/追踪脚本。
 - `base_url` 是唯一的站点根：canonical、OG、JSON-LD、sitemap、feed、llms、site.json、agent.json、skill.md 都由它生成。改域名用 `python3 set-domain.py https://新域名`，不要手改各文件。
@@ -163,6 +163,6 @@ P1 在 `api_base` 非空时生成：`/api/health`、`/api/lead`、`/api/lead/me`
 - 机器版 `.md` 被当成 HTML：确认 `.nojekyll` 生效；若仍不行，检查 Pages 设置或改用 `.txt` 镜像（需同步更新 `site.json` 等）。
 - 需要改 AI 边界/引用政策：改 `content/site.toml` 的 `[ai]` 与相关模板，不要只改某一个生成文件。
 - 线上验收：`no_proxy=370283761.github.io,*.github.io,fushou-site-api.pages.dev python3 tools/verify.py --live`；作者留资：`python3 tools/leads.py list --api https://fushou-site-api.pages.dev`。`workers.dev` 源站在本机仍可能 DNS 污染/直连失败，这是已知网络问题，不代表 Worker 挂了；Pages 代理 `pages-proxy/_worker.js` 只做透明转发，鉴权/留资/限流/CORS/预算仍在 Worker。
-- 页面能开但问答一直「留资后提问」：检查 `api/health` 的 `lead_required`、`/api/lead` 是否 200、`.dev.vars` 的 `SESSION_SECRET` 是否已设置、浏览器是否拦截了 8788；本地 8788/8123 两个服务都要在。
-- 留资后 `401 lead_required`：token 过期、留资被作者删除，或 Worker 重启后 `SESSION_SECRET` 变了；重填即可。
+- 预置降级时检查 /api/health 的 web_guest_enabled、lead_required 和访问来源。作品版本地端口为 8126 和 8789。网页访客问答与可跳过的邀请已开启。改变权限时同步维护 content/site.toml 及 api/wrangler.toml，确保隐私说明与入口一致。
+- 已删除或过期的凭证不能用于 MCP 问答。网页访客重试时不得发送旧凭证。
 - 作者看不到留资：确认请求带 `Authorization: Bearer <ADMIN_TOKEN>`、`ADMIN_TOKEN` 在 Worker 侧与本地 `api/.dev.vars` 一致；本地用 `python3 tools/leads.py list`。

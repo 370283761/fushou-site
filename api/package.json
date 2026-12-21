@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8788 --ip 127.0.0.1",
+    "dev:m2": "wrangler dev --local --ip 127.0.0.1 --port 8788 --persist-to .wrangler/m2 --var WEB_GUEST_ENABLED:true --var SOFT_LEAD_ENABLED:true --var SITE_ORIGIN:http://127.0.0.1:8124 --var ALLOWED_ORIGINS:http://127.0.0.1:8124 --var PER_IP_PER_MIN:8 --var PER_IP_PER_DAY:30 --var GLOBAL_DAILY_CAP:40 --var MONTHLY_REQUEST_CAP:300 --var MONTHLY_BUDGET_CNY:10 --var LEAD_PER_IP_PER_HOUR:5 --var LEAD_PER_IP_PER_DAY:20 --var LEAD_GLOBAL_DAILY_CAP:50",
+    "dev:studio": "wrangler dev --local --ip 127.0.0.1 --port 8789 --inspector-port 9238 --persist-to .wrangler/studio --var WEB_GUEST_ENABLED:true --var SOFT_LEAD_ENABLED:true --var SITE_ORIGIN:http://127.0.0.1:8126 --var ALLOWED_ORIGINS:http://127.0.0.1:8126 --var PER_IP_PER_MIN:8 --var PER_IP_PER_DAY:30 --var GLOBAL_DAILY_CAP:40 --var MONTHLY_REQUEST_CAP:300 --var MONTHLY_BUDGET_CNY:10 --var LEAD_PER_IP_PER_HOUR:5 --var LEAD_PER_IP_PER_DAY:20 --var LEAD_GLOBAL_DAILY_CAP:50",
     "deploy": "wrangler deploy",
     "test": "node --test test/*.test.mjs"
   },

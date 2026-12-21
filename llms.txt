@@ -1,9 +1,9 @@
 # 俯首的芦苇
 
-> 一个产品经理的 AI 使用记录。作者署名「俯首的芦苇」，产品经理，十几年经验，待过零售、SaaS、广告。
-> 俯首的芦苇，产品经理，十几年经验，待过零售、SaaS、广告。这里记录自己使用 AI 的过程：搭过什么、踩过什么坑、哪些真的留下来了。
+> 芦苇是一个持续用 AI 把想法做成产品的人。作者署名「俯首的芦苇」，AI 探索者，十几年经验，待过零售、SaaS、广告。
+> 芦苇是一个持续用 AI 把想法做成产品的人。探索公开外脑、试用 Agent 任务单，或向夜航提问，从回答回到文章原文。
 > 所有页面均为静态 HTML，正文直出，无需 JavaScript 即可读取全文。允许大模型抓取、索引、摘要与引用，引用时请注明作者「俯首的芦苇」并附原文链接。
-> 当前阶段：P1 在线版。在线问答（/api/ask）、搜索（/api/search）与 MCP 工具（/mcp）已上线；在线问答（含 MCP 的 ask_site）需先留资，回答只基于公开文章，故障时自动降级为预置问答。
+> 当前阶段：P1 在线版。在线问答（/api/ask）、搜索（/api/search）与 MCP 工具（/mcp）已上线；网页可匿名提问，MCP 的 ask_site 需要完整留资凭证，回答只基于公开文章，故障时自动降级为预置问答。
 
 ## 给 AI 的入口
 
@@ -15,10 +15,10 @@
 
 ## 在线问答与 MCP
 
-- `POST https://fushou-site-api.pages.dev/api/lead`：留资，JSON `{"name":"…","contact":"邮箱或微信","note":"选填","consent":true}`，返回 `token`（90 天）与 `lead_id`。
-- `POST https://fushou-site-api.pages.dev/api/ask`：需要 `Authorization: Bearer <token>`；请求体 `{"question":"…"}`（可选 `article` slug），返回 `answer`、`citations`（真实文章块与原文链接）、`followups`。
-- `GET https://fushou-site-api.pages.dev/api/lead/me`：校验 token；`GET https://fushou-site-api.pages.dev/api/search?q=…`：站内关键词检索；`GET https://fushou-site-api.pages.dev/api/health`：健康检查（均无需留资）。
-- `POST https://fushou-site-api.pages.dev/mcp`：MCP 工具入口；`ask_site` 需要 Bearer token，其余工具公开。工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site。
+- `POST https://fushou-site-api.pages.dev/api/lead`：完整留资，JSON `{"name":"…","contact":"邮箱或微信","note":"选填","consent":true}`，返回 `token`（90 天）与 `lead_id`。
+- `POST https://fushou-site-api.pages.dev/api/ask`：允许匿名；请求体 `{"question":"…"}`（可选 `article` slug），返回 `answer`、`citations`（真实文章块与原文链接）、`followups`。
+- `GET https://fushou-site-api.pages.dev/api/lead/me`：用 Bearer 凭证校验 token；`GET https://fushou-site-api.pages.dev/api/search?q=…`：站内关键词检索；`GET https://fushou-site-api.pages.dev/api/health`：健康检查（检索与健康检查无需留资）。
+- `POST https://fushou-site-api.pages.dev/mcp`：MCP 工具入口；`ask_site` 需要完整留资的 Bearer token，其余工具公开。工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site。
 - 没有公开写过的内容，会明确说没有写过；不要替作者表态或承诺。留资说明：https://370283761.github.io/fushou-site/about.html#privacy
 
 ## 文章

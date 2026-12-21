@@ -1,12 +1,12 @@
 {
   "site": "俯首的芦苇",
-  "tagline": "一个产品经理的 AI 使用记录",
+  "tagline": "芦苇是一个持续用 AI 把想法做成产品的人",
   "canonical": "https://370283761.github.io/fushou-site/",
-  "description": "俯首的芦苇，产品经理，十几年经验，待过零售、SaaS、广告。这里记录自己使用 AI 的过程：搭过什么、踩过什么坑、哪些真的留下来了。",
-  "updated": "2026-12-18",
+  "description": "芦苇是一个持续用 AI 把想法做成产品的人。探索公开外脑、试用 Agent 任务单，或向夜航提问，从回答回到文章原文。",
+  "updated": "2026-12-21",
   "author": {
     "name": "俯首的芦苇",
-    "role": "产品经理",
+    "role": "AI 探索者",
     "experience": "十几年",
     "industries": "零售、SaaS、广告",
     "focus": [
@@ -152,7 +152,7 @@
     },
     {
       "id": "q2",
-      "question": "你的「外脑」是怎么搭的？",
+      "question": "芦苇的「外脑」是怎么搭的？",
       "url": "https://370283761.github.io/fushou-site/qa.json#q2"
     },
     {
@@ -187,7 +187,6 @@
     "not_available": [],
     "lead": {
       "required_for": [
-        "/api/ask",
         "/mcp:ask_site"
       ],
       "endpoint": "https://fushou-site-api.pages.dev/api/lead",
@@ -208,5 +207,22 @@
       "health": "https://fushou-site-api.pages.dev/api/health"
     },
     "mcp": "https://fushou-site-api.pages.dev/mcp"
-  }
+  },
+  "tools": [
+    {
+      "title": "夜航问答",
+      "description": "问一个问题，沿着回答中的引用回到原文。",
+      "url": "https://370283761.github.io/fushou-site/#ask"
+    },
+    {
+      "title": "Agent 任务单",
+      "description": "把目标、边界和验收标准整理成一份可复制的任务单。",
+      "url": "https://370283761.github.io/fushou-site/brief.html"
+    },
+    {
+      "title": "公开外脑",
+      "description": "从一个关键词出发，找到散落在不同文章里的线索。",
+      "url": "https://370283761.github.io/fushou-site/atlas.html"
+    }
+  ]
 }

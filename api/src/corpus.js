@@ -56,3 +56,17 @@ export async function loadCorpus(env, { force = false } = {}) {
 export function findArticle(corpus, slug) {
   return (corpus.articles || []).find((a) => a.slug === slug) || null;
 }
+
+// Only identifiers that resolve to this public corpus enter the prompt.
+export function resolveContext(input, corpus) {
+  const { article = '', blocks = [] } = input;
+  if (typeof article !== 'string' || (article && !findArticle(corpus,article)) ||
+      !Array.isArray(blocks) || blocks.length > 4) return null;
+  const refs = [];
+  for (const id of new Set(blocks)) {
+    const ref = corpus.sources.find(s => s.article === article && s.block === id);
+    if (!ref) return null;
+    refs.push(ref);
+  }
+  return {article, refs};
+}

@@ -1,13 +1,12 @@
-<div class="wrap">
+<div class="wrap archive">
+  <nav class="work-back"><a href="../index.html#ask" data-return>← 去首页提问</a><span>@@ARTICLE_COUNT@@ 篇文章</span></nav>
   <div class="page-head">
-    <nav class="crumbs" aria-label="面包屑">
-      <a href="../index.html">首页</a><span class="sep" aria-hidden="true">/</span><span>文章</span>
-    </nav>
-    <p class="kicker">ARTICLES</p>
-    <h1>全部文章</h1>
-    <p class="lede">@@ARTICLE_COUNT@@ 篇文章，按时间倒序。每篇都提供引用锚点与机器版（Markdown / JSON），正文仍可直接在 HTML 里阅读。</p>
+    <p class="kicker">Field notes</p>
+    <h1>实践手记</h1>
+    <p class="lede">@@INTRO@@</p>
   </div>
-  <ul class="post-list article-index-list">
+  <ul class="post-list" id="articles">
 @@ARTICLE_LIST@@
   </ul>
+  <nav id="topics" aria-label="按主题阅读">@@TOPIC_LINKS@@</nav>
 </div>

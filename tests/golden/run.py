@@ -122,6 +122,8 @@ def main():
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--only", default="")
     ap.add_argument("--timeout", type=int, default=90)
+    ap.add_argument("--guest", action="store_true", help="Expect anonymous Web access")
+    ap.add_argument("--interval", type=float, default=0, help="Minimum seconds between requests")
     args = ap.parse_args()
     qs = json.loads(QUESTIONS.read_text(encoding="utf-8"))
     if args.only:
@@ -129,27 +131,40 @@ def main():
         qs = [q for q in qs if q["id"] in want]
     articles = load_articles()
 
-    # 留资门槛：无 token 的问答必须被拒绝；随后用测试身份留资，拿到 token 再跑黄金集。
-    gate_status, gate_data, _ = ask(args.api, "AI 时代，产品经理要往哪走？", "", 30)
-    gate_ok = gate_status == 401 and (gate_data.get("error") or {}).get("code") == "lead_required"
-    print(("[PASS] gate" if gate_ok else "[FAIL] gate") + "  /api/ask without token -> 401 lead_required" + ("" if gate_ok else f"  << HTTP {gate_status} {json.dumps(gate_data, ensure_ascii=False)[:160]}"))
-    contact = "golden-%d@example.com" % int(time.time())
-    lead_body = json.dumps({"name": "黄金集测试", "contact": contact, "note": "自动测试，可删除", "consent": True}, ensure_ascii=False).encode("utf-8")
-    lead_req = urllib.request.Request(args.api.rstrip("/") + "/api/lead", data=lead_body, method="POST", headers={"content-type": "application/json", "user-agent": "fushou-golden/1.0"})
-    token = ""
-    lead_id = ""
-    try:
-        with urllib.request.urlopen(lead_req, timeout=30) as r:
-            lr = json.loads(r.read().decode("utf-8"))
-            token = lr.get("token", "")
-            lead_id = lr.get("lead_id", "")
-    except Exception as e:
-        print("[FAIL] lead  " + str(e))
-    print(("[PASS] lead" if token else "[FAIL] lead") + "  POST /api/lead -> token (lead_id=" + (lead_id[:8] + "…" if lead_id else "none") + ")")
+    with urllib.request.urlopen(args.api.rstrip("/") + "/api/health", timeout=20) as health:
+        flags = json.load(health)
+    token = lead_id = ""
+    if args.guest:
+        gate_ok = (flags.get("lead_required") is False and flags.get("web_guest_enabled") is True
+                   and flags.get("mcp_ask_requires_lead") is True)
+        print("[PASS] guest" if gate_ok else "[FAIL] guest policy")
+        if not gate_ok:
+            return 1
+    else:
+        # 留资门槛：无 token 的问答必须被拒绝；随后用测试身份留资，拿到 token 再跑黄金集。
+        gate_status, gate_data, _ = ask(args.api, "AI 时代，产品经理要往哪走？", "", 30)
+        gate_ok = gate_status == 401 and (gate_data.get("error") or {}).get("code") == "lead_required"
+        print(("[PASS] gate" if gate_ok else "[FAIL] gate") + "  /api/ask without token -> 401 lead_required" + ("" if gate_ok else f"  << HTTP {gate_status} {json.dumps(gate_data, ensure_ascii=False)[:160]}"))
+        contact = "golden-%d@example.com" % int(time.time())
+        lead_body = json.dumps({"name": "黄金集测试", "contact": contact, "note": "自动测试，可删除", "consent": True}, ensure_ascii=False).encode("utf-8")
+        lead_req = urllib.request.Request(args.api.rstrip("/") + "/api/lead", data=lead_body, method="POST", headers={"content-type": "application/json", "user-agent": "fushou-golden/1.0"})
+        token = ""
+        lead_id = ""
+        try:
+            with urllib.request.urlopen(lead_req, timeout=30) as r:
+                lr = json.loads(r.read().decode("utf-8"))
+                token = lr.get("token", "")
+                lead_id = lr.get("lead_id", "")
+        except Exception as e:
+            print("[FAIL] lead  " + str(e))
+        print(("[PASS] lead" if token else "[FAIL] lead") + "  POST /api/lead -> token (lead_id=" + (lead_id[:8] + "…" if lead_id else "none") + ")")
 
     results = []
     passed = 0
+    last = 0
     for q in qs:
+        time.sleep(max(0, args.interval - (time.monotonic() - last)))
+        last = time.monotonic()
         status, data, elapsed = ask(args.api, q["question"], token, args.timeout)
         errs = []
         if status != 200:
@@ -181,8 +196,8 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"\nGOLDEN: {passed}/{len(qs)} passed; gate={'ok' if gate_ok else 'FAIL'}; lead={'ok' if token else 'FAIL'} -> {out}")
-    return 0 if (passed == len(qs) and gate_ok and token) else 1
+    print(f"\nGOLDEN: {passed}/{len(qs)} passed; gate={'ok' if gate_ok else 'FAIL'}; auth={'guest' if args.guest else 'full' if token else 'FAIL'} -> {out}")
+    return 0 if (passed == len(qs) and gate_ok and (args.guest or token)) else 1
 
 
 if __name__ == "__main__":

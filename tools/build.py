@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
@@ -304,6 +305,8 @@ def load_content() -> dict:
         raise BuildError("FUSHOU_API_BASE / api_base 必须为 http(s) 地址")
     site["api_base"] = api_base
     site["has_api"] = bool(api_base)
+    default_guest = "true" if site.get("web_guest") else "false"
+    site["web_guest"] = bool(api_base) and os.environ.get("FUSHOU_WEB_GUEST", default_guest) == "true"
     site["stage"] = "P1" if api_base else "P0"
     topics = read_toml(CONTENT / "topics.toml").get("topic", [])
     topic_by_id = {t["id"]: t for t in topics}
@@ -435,161 +438,33 @@ def resolve_qa(content: dict) -> dict:
     return {"items": items, "routes": routes, "fallback": fallback}
 
 
-def cite_marker_html(text: str, key: str, citations: list[dict]) -> str:
-    out = []
-    buf = ""
-    last = 0
-    for m in re.finditer(r"\[(\d+)\]", text):
-        buf += text[last : m.start()]
-        last = m.end()
-        n = int(m.group(1))
-        cite = citations[n - 1] if 0 <= n - 1 < len(citations) else None
-        label = ("查看引用 %d：%s" % (n, cite["title"])) if cite else ("查看引用 %d" % n)
-        cut = min(len(buf), 5)
-        head = buf[:-cut] if cut else buf
-        tail = buf[-cut:] if cut else ""
-        buf = ""
-        out.append(esc(head))
-        out.append('<span class="cite-group">' + esc(tail))
-        out.append(
-            '<button class="cite" type="button" data-qa="%s" data-cite="%d" aria-label="%s">%d</button>'
-            % (esc(key), n - 1, esc(label), n)
-        )
-        out.append("</span>")
-    out.append(esc(buf + text[last:]))
-    return "".join(out)
+def offline_answer(item: dict) -> str:
+    """Without JS, references are ordinary links to the original paragraphs."""
+    def link(match):
+        c = item["citations"][int(match[1]) - 1]
+        return '<a href="articles/%s.html#%s">[%s]</a>' % (esc(c["article"]), esc(c["block"]), match[1])
+
+    return "\n".join("<p>" + re.sub(r"\[(\d+)\]", link, esc(text)) + "</p>" for text in item["paragraphs"])
 
 
-def answer_inner_html(item: dict, key: str) -> str:
-    cites = item["citations"]
-    paras = "".join("<p>%s</p>" % cite_marker_html(p, key, cites) for p in item["paragraphs"])
-    sources = ""
-    if cites:
-        rows = []
-        for i, c in enumerate(cites):
-            rows.append(
-                '<button class="source" type="button" data-qa="%s" data-cite="%d" aria-label="%s">'
-                '<span class="source-idx">[%d]</span>'
-                '<span class="source-main"><span class="source-title">%s</span><span class="source-section">%s</span></span>'
-                '<span class="source-go" aria-hidden="true">↗</span></button>'
-                % (
-                    esc(key),
-                    i,
-                    esc("查看引用 %d：%s，%s" % (i + 1, c["title"], c["section"])),
-                    i + 1,
-                    esc(c["title"]),
-                    esc(c["section"]),
-                )
-            )
-        sources = '<div class="answer-sources"><span class="src-label">依据</span>%s</div>' % "".join(rows)
-
-    followups = ""
-    if item.get("followups"):
-        f = "".join(
-            '<button class="followup" type="button" data-follow="%s">%s</button>'
-            % (esc(x["key"]), esc(x["label"]))
-            for x in item["followups"]
-        )
-        followups = '<div class="followups"><span class="followup-label">接着问</span>%s</div>' % f
-
-    meta_parts = ['<span class="badge badge-demo">%s</span>' % esc(item["badge"]), "<span>%s</span>" % esc(item["meta"])]
-    if item.get("note"):
-        meta_parts.append("<span>· %s</span>" % esc(item["note"]))
-    meta = '<div class="answer-meta">%s</div>' % "".join(meta_parts)
-
-    actions = (
-        '<div class="answer-actions">'
-        '<button class="btn btn-primary btn-small" type="button" id="copy-answer" data-qa="%s">复制这段（含引用）</button>'
-        '<button class="btn btn-ghost btn-small" type="button" id="again-ask">继续问</button>'
-        "</div>" % esc(key)
+def topic_links(topics: list[dict], root: str) -> str:
+    return "\n".join(
+        '<a href="%stopics/%s.html">%s <span aria-hidden="true">↗</span></a>'
+        % (root, esc(t["id"]), esc(t["name"])) for t in topics
     )
+
+
+def list_item_html(article: dict, prefix: str = "") -> str:
     return (
-        meta
-        + '<div class="answer-text">%s</div>' % paras
-        + sources
-        + actions
-        + followups
-        + '<p class="answer-foot">%s</p>' % esc(item.get("foot", ""))
+        '<li><a class="post-item" href="%s%s.html">'
+        '<img width="174" height="102" src="../%s" alt="%s">'
+        '<div><p class="post-meta"><time datetime="%s">%s</time> · %d 分钟阅读</p>'
+        '<h2>%s</h2><p class="post-summary">%s</p></div>'
+        '<span class="open-arrow" aria-hidden="true">↗</span></a></li>'
+        % (prefix, esc(article["slug"]), esc(article["cover"]), esc(article["cover_alt"]),
+           esc(article["date"]), esc(article["date"].replace("-", ".")), article["reading_minutes"],
+           esc(article["title"]), esc(article["description"]))
     )
-
-
-# ---------------------------------------------------------------------------
-# 页面片段
-# ---------------------------------------------------------------------------
-def tag_html(tags) -> str:
-    return "".join('<span class="tag">%s</span>' % esc(t) for t in tags)
-
-
-def post_ai_text(article: dict) -> str:
-    n = len(article["questions"])
-    return "本文回答 %d 个问题 · 可引用" % n if n else "可引用"
-
-
-def list_item_html(article: dict) -> str:
-    return (
-        '<li class="post-item" data-topics="%s">'
-        '<p class="post-meta"><time datetime="%s">%s</time><span aria-hidden="true">·</span><span>约 %d 分钟</span></p>'
-        '<h3 class="post-title"><a href="articles/%s.html">%s</a></h3>'
-        '<p class="post-summary">%s</p>'
-        '<div class="post-tags">%s</div>'
-        '<p class="post-ai" style="margin:14px 0 0;">%s</p>'
-        "</li>"
-        % (
-            esc(" ".join(article["topics"])),
-            esc(article["date"]),
-            esc(article["date"].replace("-", ".")),
-            article["reading_minutes"],
-            esc(article["slug"]),
-            esc(article["title"]),
-            esc(article["summary"]),
-            tag_html(article["tags"]),
-            esc(post_ai_text(article)),
-        )
-    )
-
-
-def featured_html(article: dict) -> str:
-    return (
-        '<article class="featured" data-topics="%s">'
-        '<a class="featured-cover" href="articles/%s.html" aria-label="打开文章：%s">'
-        '<img src="%s" alt="%s" width="1200" height="511"></a>'
-        '<div class="featured-body">'
-        '<p class="post-meta"><span class="badge-latest">最新</span><time datetime="%s">%s</time><span aria-hidden="true">·</span><span>约 %d 分钟</span></p>'
-        '<h3 class="post-title"><a href="articles/%s.html">%s</a></h3>'
-        '<p class="post-summary">%s</p>'
-        '<div class="post-foot"><div class="post-tags">%s</div><span class="post-ai">%s</span></div>'
-        "</div>"
-        "</article>"
-        % (
-            esc(" ".join(article["topics"])),
-            esc(article["slug"]),
-            esc(article["title"]),
-            esc(article["cover"]),
-            esc(article["cover_alt"]),
-            esc(article["date"]),
-            esc(article["date"].replace("-", ".")),
-            article["reading_minutes"],
-            esc(article["slug"]),
-            esc(article["title"]),
-            esc(article["summary"]),
-            tag_html(article["tags"]),
-            esc(post_ai_text(article)),
-        )
-    )
-
-
-def topic_cards_html(topics: list[dict]) -> str:
-    out = []
-    for i, t in enumerate(topics, 1):
-        out.append(
-            '<a class="topic" href="#articles" data-topic="%s" data-topic-name="%s">'
-            '<span class="topic-num">%02d</span>'
-            "<h3>%s</h3><p>%s</p>"
-            '<span class="topic-meta">%d 篇文章 →</span>'
-            "</a>"
-            % (esc(t["id"]), esc(t["name"]), i, esc(t["name"]), esc(t["description"]), len(t["articles"]))
-        )
-    return "\n".join(out)
 
 
 def log_items_html(entries: list[dict]) -> str:
@@ -761,30 +636,17 @@ def make_head(site: dict, title: str, description: str, canonical: str, og_type:
 # 组装函数
 # ---------------------------------------------------------------------------
 def nav_values(site: dict, root: str, home: bool) -> dict:
-    prefix = "" if home else root + "index.html"
-    if home:
-        ask = "#ask"
-        topics = "#topics"
-        now = "#now"
-        ai = "#ai"
-    else:
-        ask = root + "index.html#ask"
-        topics = root + "index.html#topics"
-        now = root + "index.html#now"
-        ai = root + "index.html#ai"
     return {
         "ROOT": root,
-        "BRAND_HREF": "#top" if home else root + "index.html",
-        "NAV_ASK": ask,
+        "NAV_ASK": "#ask" if home else root + "index.html#ask",
         "NAV_ARTICLES": root + "articles/index.html",
-        "NAV_TOPICS": topics,
-        "NAV_NOW": now,
-        "NAV_AI": ai,
+        "NAV_TOPICS": root + "articles/index.html#topics",
+        "NAV_AI": root + "agent/index.html",
         "NAV_ABOUT": root + "about.html",
         "FEED_URL": root + "feed.xml",
         "AGENT_URL": root + "agent/index.html",
         "EMAIL": site["email"],
-        "PRIVACY_LINK": ('<a href="%sabout.html#privacy">隐私</a>' % root) if site.get("api_base") else "",
+        "PRIVACY_LINK": '<a href="%sabout.html#privacy">隐私</a>' % root,
     }
 
 
@@ -796,62 +658,101 @@ def wrap_page(site: dict, head: str, main: str, root: str, home: bool) -> str:
         "base.html",
         {"HEAD": head, "HEADER": header, "MAIN": main, "FOOTER": footer, "ROOT": root},
     )
+    # Invalidate previously cached scripts and styles independently of the HTML.
+    for name in ("style.css", "studio.css", "studio.js", "app.js", "reader.js"):
+        revision = hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:12]
+        base = base.replace(f'="{root}assets/{name}"', f'="{root}assets/{name}?v={revision}"')
     return base
 
 
 # ---------------------------------------------------------------------------
 # 页面
 # ---------------------------------------------------------------------------
-def build_home(site: dict, articles: list[dict], topics: list[dict], qa: dict, log: list[dict]) -> str:
-    first = articles[0]
-    rest = articles[1:]
-    updated = site["updated"]
-    nav = nav_values(site, "", True)
-    root = ""
-    # QA chips
-    chips = []
-    for i, (qid, item) in enumerate(qa["items"].items()):
-        chips.append(
-            '<button class="chip%s" type="button" data-q="%s">%s</button>'
-            % (" is-active" if i == 0 else "", esc(qid), esc(item["question"]))
-        )
-    qa_chips = "\n".join(chips)
-    qa_default = answer_inner_html(qa["items"][first_qid(qa)], first_qid(qa))
-    qa_json = json.dumps(qa, ensure_ascii=False).replace("</", "<\\/")
+def atlas_groups(articles: list[dict]) -> list[dict]:
+    labels = read_toml(CONTENT / "studio.toml")["labels"]
+    groups = []
+    for a in articles:
+        blocks = []
+        section = "开篇"
+        for b in a["blocks"]:
+            if b["type"] == "heading":
+                section = b["text"]
+            elif b["type"] != "figure" and b["text"]:
+                blocks.append(dict(b, section=section))
+        groups.append(dict(slug=a["slug"], title=a["title"], label=labels.get(a["slug"], a["title"]),
+                           blocks=blocks, count=len(blocks)))
+    return groups
 
-    # now
+
+def studio_home(site: dict, articles: list[dict]) -> str:
+    # Four featured constellations. Other articles stay searchable in the full atlas.
+    groups = atlas_groups(articles)
+    labels = read_toml(CONTENT / "studio.toml")["labels"]
+    groups.sort(key=lambda g: g["slug"] not in labels)
+    groups = groups[:4]
+    tools = read_toml(CONTENT / "studio.toml")["tools"]
+    stars, cards = [], []
+    for g in groups:
+        stars.append(f'<a class="star" data-size="{g["count"]}" href="atlas.html#{esc(g["slug"])}">'
+                     f'<i aria-hidden="true"></i>{esc(g["label"])}<small>{g["count"]}</small></a>')
+    for tool in tools:
+        cards.append(f'<a class="tile" data-work="tool" href="{esc(tool["url"])}">'
+                     f'<div class="art {esc(tool["image"])}"><img src="assets/img/studio-{esc(tool["image"])}.svg" alt=""></div>'
+                     f'<p class="type">{esc(tool["kind"])}</p>'
+                     f'<h3>{esc(tool["name"])}<span aria-hidden="true">↗</span></h3>'
+                     f'<p>{esc(tool["intro"])}</p></a>')
+    for a in articles:
+        cards.append(f'<a class="tile" data-work="note" href="articles/{esc(a["slug"])}.html">'
+                     f'<div class="art"><img loading="lazy" src="{esc(a["cover"])}" alt="{esc(a["cover_alt"])}"></div>'
+                     f'<p class="type">手记　/　{esc(a["date"])}　·　{a["reading_minutes"]} 分钟</p>'
+                     f'<h3>{esc(a["title"])}<span aria-hidden="true">↗</span></h3></a>')
+    return render_template("partials/studio.html", {
+        "SLOGAN": esc(site["tagline"]),
+        "NODES": sum(g["count"] for g in groups),
+        "SEGMENTS": json.dumps([[[b["id"], b["text"][:46]] for b in g["blocks"]]
+                                for g in groups], ensure_ascii=False).replace("<", "\\u003c"),
+        "STARS": "\n".join(stars), "CARDS": "\n".join(cards),
+    })
+
+
+def build_tool(site: dict, articles: list[dict], page: str) -> str:
+    tool = next(x for x in read_toml(CONTENT / "studio.toml")["tools"] if x["url"] == page + ".html")
+    title, desc = tool["name"], tool["intro"]
+    url = site["base_url"] + "/" + tool["url"]
+    head = make_head(site, title=title + "｜" + site["name"], description=desc,
+                     canonical=url, og_image="assets/img/og-site.jpg", root="",
+                     jsonld={"@context":"https://schema.org", "@type":"WebApplication",
+                             "name":title, "url":url, "description":desc, "inLanguage":"zh-CN"})
+    values = {}
+    if page == "atlas":
+        groups = atlas_groups(articles)
+        total = sum(g["count"] for g in groups)
+        filters = [f'<a href="#all">全部主题 <small>{total}</small></a>']
+        excerpts = []
+        for g in groups:
+            slug = esc(g["slug"])
+            filters.append(f'<a href="#{slug}">{esc(g["label"])} <small>{g["count"]}</small></a>')
+            for idx, b in enumerate(g["blocks"]):
+                anchor = f' id="{slug}"' if idx == 0 else ""
+                excerpts.append(f'<a class="fragment"{anchor} data-group="{slug}" href="articles/{slug}.html#{esc(b["id"])}">'
+                                f'<span>{esc(g["title"])}　/　{esc(b["section"])}</span>'
+                                f'<p>{esc(b["text"])}</p><em>查看原文 ↗</em></a>')
+        values = dict(NODES=total, COUNT=len(groups), FILTERS="".join(filters), EXCERPTS="\n".join(excerpts))
+    return wrap_page(site, head, render_template("pages/" + page + ".html", values), "", False)
+
+
+def build_home(site: dict, articles: list[dict], topics: list[dict], qa: dict, log: list[dict]) -> str:
+    first = qa["items"][first_qid(qa)]
+    works = [
+        {**{k: a[k] for k in ("slug", "title", "cover", "date", "reading_minutes")},
+         "blocks": [b["id"] for b in a["blocks"] if b["type"] not in ("heading", "figure")]}
+        for a in articles
+    ]
+    has_api = bool(site.get("api_base"))
     now_items = "\n".join(
-        '<li><span class="now-k">%s</span><span>%s</span></li>' % (esc(x["k"]), esc(x["text"]))
+        '<li><span class="now-k">%s</span>%s</li>' % (esc(x["k"]), esc(x["text"]))
         for x in site["now"]["items"]
     )
-
-    # AI band entries
-    has_api = bool(site.get("api_base"))
-    ai_entries = [
-        ("llms.txt", "给 AI 的站内导览", "llms.txt"),
-        ("site.json", "站点索引：作者、主题、文章", "site.json"),
-        ("articles/*.md", "每篇的 Markdown + 结构化版本", "agent/index.html#articles-md"),
-        ("skill.md", "让外部 AI 会用的说明", "skill.md"),
-    ]
-    if has_api:
-        ai_entries += [
-            ("POST /api/lead", "留资：称呼 + 联系方式，换问答 token", "agent/index.html#api"),
-            ("POST /api/ask", "在线问答：带引用的 AI 回答（需 token）", "agent/index.html#api"),
-            ("POST /mcp", "MCP 工具：搜索、读文章、提问", "agent/index.html#mcp"),
-        ]
-    ai_entries += [
-        ("引用格式", "怎么引用、怎么标注 AI 概括", "agent/index.html#citation"),
-        ("完整说明", "这个站能读什么、边界在哪", "agent/index.html"),
-    ]
-    ai_entries_html = "\n".join(
-        '<a class="ai-item" href="%s"><span class="ai-key">%s</span><span class="ai-desc">%s</span><span class="ai-arrow" aria-hidden="true">↗</span></a>'
-        % (esc(href), esc(k), esc(d)) for k, d, href in ai_entries
-    )
-
-    # about bio
-    bio = site["author"]["bio"]
-    bio2 = site["author"]["bio2"]
-    boundary = site["ai"]["boundary"]
 
     head = make_head(
         site,
@@ -884,33 +785,27 @@ def build_home(site: dict, articles: list[dict], topics: list[dict], qa: dict, l
     main = render_template(
         "pages/index.html",
         {
-            "LAST_UPDATED": updated,
-            "ARTICLE_COUNT": len(articles),
-            "TOPIC_COUNT": len(topics),
-            "STARTED": site["started"],
-            "QA_CHIPS": qa_chips,
-            "QA_DEFAULT": qa_default,
-            "QA_JSON_INLINE": qa_json,
-            "NOW_LEDE": site["now"]["lede"],
+            "STUDIO": studio_home(site, articles),
+            "ROLE": esc(site["author"]["role"]),
+            "FIRST_QUESTION": esc(first["question"]),
+            "FIRST_ANSWER": offline_answer(first),
+            "QA_JSON_INLINE": json.dumps(qa, ensure_ascii=False).replace("<", "\\u003c"),
+            "WORK_JSON_INLINE": json.dumps(works, ensure_ascii=False).replace("<", "\\u003c"),
             "NOW_ITEMS": now_items,
-            "NOW_UPDATED": site["now"]["updated"],
             "LOG_ITEMS": log_items_html(log),
-            "FEATURED": featured_html(first),
-            "ARTICLE_LIST": "\n".join(list_item_html(a) for a in rest),
-            "TOPIC_CARDS": topic_cards_html(topics),
-            "AI_PROMPT": esc(site["prompt"].replace("{base}", site["base_url"])),
-            "AI_ENTRIES": ai_entries_html,
-            "HERO_LEDE2": "这里不写「AI 能做什么」，写我实际搭了什么、踩了哪些坑、哪些最后留下来了。内容已经整理成 AI 能直接读的样子：你可以直接问这个站，也可以把你的 AI 带来读这个站。" if has_api else "这里不写「AI 能做什么」，写我实际搭了什么、踩了哪些坑、哪些最后留下来了。内容已经整理成 AI 能直接读的样子：你可以先看几个预置问答，也可以把你的 AI 带来读这个站。",
-            "ASK_LEDE": "关于我、关于这些文章，都可以直接问。每条回答只基于公开文章、带引用，可以回到原文核对；没写过的会说没有写过。" if has_api else "关于我、关于这些文章，先整理了 4 组常见问题。点开看看，每一条都能回到原文核对。",
-            "ASK_HINT": "在线问答已接入：点上面的问题或输入你想问的；首次提问会请你留下称呼和联系方式（仅用于回复与交流）。服务不可用时会自动降级到预置问答。" if has_api else "当前为 4 组预置问答：点上面的问题，或输入含「产品经理 / 外脑 / 团队 / 记录」的问题。在线问答将在 P1 开放。",
-            "AI_NOTE": "当前为 P1：在线问答（/api/ask）与 MCP 工具已接入；在线问答（含 MCP 的 ask_site）需先留资。回答只基于公开文章，服务异常时会自动降级为预置问答。现有入口：llms.txt / site.json / skill.md / agent.json / 文章 .md 与 .json，以及下面的 API 与 MCP。" if has_api else "当前为 P0 静态机器入口；在线问答（/api/ask）与 MCP 工具将在 P1 开放。现有入口：llms.txt / site.json / skill.md / agent.json / 文章 .md 与 .json。",
-            "BIO": esc(bio),
-            "BIO2": esc(bio2),
-            "BOUNDARY": esc(boundary),
-            "EMAIL": esc(site["email"]),
+            "TOPIC_LINKS": topic_links(topics, ""),
+            "ASK_HINT": "正在连接，可先输入问题。" if has_api else "无需留联系方式，直接问。",
+            "INVITE_NOTE": ("任选一项，也可以跳过。称呼用于本页问候，邮箱或微信供作者联系。"
+                            if has_api else "填一项就好，也可以跳过。这是本地演示，信息不会发送，刷新即清空。"),
+            "CONSENT": "同意按隐私说明保存 90 天" if has_api else "同意在本页使用填写的信息",
+            "DISCLOSURE": ("站内 AI · 基于公开文章，非芦苇本人。" if has_api
+                           else "站内 AI · 预置问答，非芦苇本人。"),
+            "AI_NOTE": ("在线问答已接入，网页可以匿名提问。问题发送给 DeepSeek，日志保存 30 天。" if site.get("web_guest")
+                        else "在线问答已接入，需先留资。没有有效凭证时可阅读预置回答。" if has_api
+                        else "当前使用预置问答，在线问答在 P1 开放。"),
         },
     )
-    return wrap_page(site, head, main, root, True)
+    return wrap_page(site, head, main, "", True)
 
 
 def first_qid(qa: dict) -> str:
@@ -976,6 +871,8 @@ def build_article(site: dict, article: dict, all_articles: list[dict]) -> str:
             "DATE_DISPLAY": esc(article["date"].replace("-", ".")),
             "READING_MINUTES": article["reading_minutes"],
             "TAGS": tags,
+            "COVER": esc(article["cover"]),
+            "COVER_ALT": esc(article["cover_alt"]),
             "SUMMARY_CARD": summary_card,
             "QUESTIONS_CARD": questions_card,
             "BODY": article["prose_html"],
@@ -983,6 +880,10 @@ def build_article(site: dict, article: dict, all_articles: list[dict]) -> str:
             "JSON_HREF": esc(article["slug"] + ".json"),
             "AGENT_HREF": "../agent/index.html",
             "CITATION_TEXT": esc(citation),
+            "TRY_TOOL": {
+                "ai-and-teams": '<a href="../brief.html">试用 Agent 任务单 ↗</a>',
+                "854-notes-external-brain": '<a href="../atlas.html">探索公开外脑 ↗</a>',
+            }.get(article["slug"], ""),
             "PAGER": "\n".join(pager),
             "EMAIL": esc(site["email"]),
         },
@@ -990,31 +891,31 @@ def build_article(site: dict, article: dict, all_articles: list[dict]) -> str:
     return wrap_page(site, head, main, root, False)
 
 
-def build_articles_index(site: dict, articles: list[dict]) -> str:
+def build_articles_index(site: dict, articles: list[dict], topics: list[dict]) -> str:
     root = "../"
     head = make_head(
         site,
-        title="全部文章｜" + site["name"],
+        title="实践手记｜" + site["name"],
         description="俯首的芦苇的全部文章：AI 时代的产品经理、外脑与知识管理、人机协作与团队。",
         canonical=site["base_url"] + "/articles/",
         og_image="assets/img/og-site.jpg",
         jsonld=collection_jsonld(
             site,
             site["base_url"] + "/articles/",
-            "全部文章",
+            "实践手记",
             "俯首的芦苇的全部文章",
             articles,
         ),
         root=root,
     )
-    items = "\n".join(
-        list_item_html(a).replace('href="articles/', 'href="')
-        for a in articles
-    )
-    # list_item_html builds href="articles/<slug>.html"; for articles/index.html we need just <slug>.html
     main = render_template(
         "pages/articles-index.html",
-        {"ARTICLE_COUNT": len(articles), "ARTICLE_LIST": items, "LAST_UPDATED": site["updated"]},
+        {
+            "ARTICLE_COUNT": len(articles),
+            "ARTICLE_LIST": "\n".join(list_item_html(a) for a in articles),
+            "TOPIC_LINKS": topic_links(topics, "../"),
+            "INTRO": esc(site["now"]["lede"]),
+        },
     )
     return wrap_page(site, head, main, root, False)
 
@@ -1022,7 +923,7 @@ def build_articles_index(site: dict, articles: list[dict]) -> str:
 def build_topic(site: dict, topic: dict, articles: list[dict], all_articles: list[dict]) -> str:
     root = "../"
     t_articles = [a for a in all_articles if topic["id"] in a["topics"]]
-    item_html = "\n".join(list_item_html(a).replace('href="articles/', 'href="../articles/') for a in t_articles)
+    item_html = "\n".join(list_item_html(a, "../articles/") for a in t_articles)
     qs = []
     for a in t_articles:
         for q in a["questions"]:
@@ -1061,15 +962,18 @@ def build_about(site: dict) -> str:
             '      <p>%s</p>\n'
             '      <ul>%s</ul>\n'
             '      <p class="about-boundary">更新：%s。留资是自愿的；不留资也可以阅读全部文章与预置问答。</p>\n'
-            '    </section>' % (esc(privacy.get("intro", "")), priv_items, esc(privacy.get("updated", site["updated"])))
+            '    </section>' % (esc(privacy.get("intro", "") if site.get("web_guest") else "当前在线问答和 MCP 的 ask_site 需要完整留资凭证。无凭证也可阅读文章和预置回答。"), priv_items, esc(privacy.get("updated", site["updated"])))
         )
-        site_arch = "静态页面托管在 GitHub Pages，正文直出，不依赖 JavaScript 也能读全文；在线问答通过 Cloudflare Worker 调用 DeepSeek，首次提问需先留资。"
+        site_arch = "静态页面托管在 GitHub Pages，正文直出，不依赖 JavaScript 也能读全文；在线问答通过 Cloudflare Worker 调用 DeepSeek。网页权限以当前服务状态为准。"
     else:
-        privacy_section = ""
+        privacy_section = (
+            '<section class="about-section" id="privacy"><h2>隐私说明</h2>'
+            '<p>此版本使用预置问答，输入内容只在当前页面处理。刷新后对话清空，不会提交给作者或模型服务。</p></section>'
+        )
         site_arch = "纯静态站点，正文直出，不依赖 JavaScript；托管在 GitHub Pages。文章正文、引用格式与机器入口都整理成了可被 AI 读取的格式。"
     facts = [
         ("署名", site["author"]["name"]),
-        ("职业", site["author"]["role"]),
+        ("身份", site["author"]["role"]),
         ("行业经历", site["author"]["industries"]),
         ("关注方向", "、".join(site["author"]["focus"])),
     ]
@@ -1079,7 +983,7 @@ def build_about(site: dict) -> str:
     head = make_head(
         site,
         title="关于｜" + site["name"],
-        description="关于俯首的芦苇：产品经理，十几年经验，待过零售、SaaS、广告。记录自己使用 AI 的过程。",
+        description=site["description"],
         canonical=site["base_url"] + "/about.html",
         og_image="assets/img/og-site.jpg",
         jsonld={
@@ -1098,6 +1002,7 @@ def build_about(site: dict) -> str:
     main = render_template(
         "pages/about.html",
         {
+            "SLOGAN": esc(site["tagline"]),
             "BIO": esc(site["author"]["bio"]),
             "BIO2": esc(site["author"]["bio2"]),
             "EMAIL": esc(site["email"]),
@@ -1155,11 +1060,12 @@ def build_agent(site: dict, articles: list[dict]) -> str:
         boundaries = "<p>%s</p>" % esc(site["ai"]["boundary"])
     citation = "%s.《%s》. %s.\n%s" % ("俯首的芦苇", articles[0]["title"], articles[0]["date"], articles[0]["url"])
 
+    guest = site.get("web_guest")
     if has_api:
         api_steps = (
             '        <li>在线问答：先 <code>POST %s/api/lead</code> 留资取得 token；再 <code>POST %s/api/ask</code>（<code>Authorization: Bearer &lt;token&gt;</code>），请求体 <code>{"question":"..."}</code>；每条回答带 <code>citations</code>（真实文章块与原文链接）。</li>\n'
             '        <li>检索与健康检查：<code>GET %s/api/search?q=</code>、<code>GET %s/api/health</code>（无需留资）。</li>\n'
-            '        <li>MCP 工具：<code>POST %s/mcp</code>（JSON-RPC over HTTP）；<code>ask_site</code> 需要 Bearer token，其余工具公开。</li>'
+            '        <li>MCP 工具：<code>POST %s/mcp</code>（JSON-RPC over HTTP）；<code>ask_site</code> 需要完整留资的 Bearer token，其余工具公开。</li>'
             % (esc(api_base), esc(api_base), esc(api_base), esc(api_base), esc(api_base))
         )
         p1_section = (
@@ -1167,16 +1073,26 @@ def build_agent(site: dict, articles: list[dict]) -> str:
             '      <h2>在线问答（P1 已上线，需先留资）</h2>\n'
             '      <p>留资：<code>POST %s/api/lead</code>，JSON 为 <code>{"name":"…","contact":"邮箱或微信","note":"选填","consent":true}</code>；返回 <code>token</code>（90 天有效）与 <code>lead_id</code>。之后问答请求带 <code>Authorization: Bearer &lt;token&gt;</code>。校验 token：<code>GET %s/api/lead/me</code>。留资说明见 <a href="../about.html#privacy">关于页的隐私说明</a>。</p>\n'
             '      <p>问答：<code>POST %s/api/ask</code>，请求体 <code>{"question":"..."}</code>（可选 <code>article</code> slug）。返回 <code>answer</code>、<code>citations</code>（真实文章块与原文链接）、<code>followups</code>。没有公开写过的内容，会明确说没有写过；没有有效 token 时返回 401 <code>lead_required</code>。</p>\n'
-            '      <p>公开接口（无需留资）：<code>GET %s/api/health</code>、<code>GET %s/api/search?q=</code>。限制：问题最多 200 字；有每 IP 分钟/天、全局日上限与月度预算上限；超限返回 429，上游异常返回 503；前端会自动降级为预置问答。问题日志仅保留文本 30 天用于选题，不记录原始 IP 与 UA。</p>\n'
+            '      <p>公开接口（无需留资）：<code>GET %s/api/health</code>、<code>GET %s/api/search?q=</code>。限制：问题最多 200 字；有每 IP 分钟/天、全局日上限与月度预算上限；超限返回 429，上游异常返回 503；前端会自动降级为预置问答。问题日志含文本和用量，保存 30 天，不记录原始 IP 与 UA。</p>\n'
             '    </section>\n'
             '\n'
             '    <section class="agent-section" id="mcp">\n'
             '      <h2>MCP 工具（P1 已上线）</h2>\n'
-            '      <p>MCP 入口：<code>POST %s/mcp</code>（JSON-RPC over HTTP，无状态；只读公开内容，<code>ask_site</code> 需要与网页相同的 Bearer token，其余工具无需鉴权）。支持 <code>initialize</code>、<code>tools/list</code>、<code>tools/call</code>。工具：<code>search_site</code>、<code>get_article</code>、<code>get_profile</code>、<code>get_updates</code>、<code>get_citation</code>、<code>ask_site</code>。</p>\n'
+            '      <p>MCP 入口：<code>POST %s/mcp</code>（JSON-RPC over HTTP，无状态；只读公开内容，<code>ask_site</code> 需要完整留资的 Bearer token，网页自愿提交的凭证不可用，其余工具无需鉴权）。支持 <code>initialize</code>、<code>tools/list</code>、<code>tools/call</code>。工具：<code>search_site</code>、<code>get_article</code>、<code>get_profile</code>、<code>get_updates</code>、<code>get_citation</code>、<code>ask_site</code>。</p>\n'
             '      <p>在 AI 客户端里把 <code>%s/mcp</code> 作为 MCP HTTP 地址添加即可；调用 <code>ask_site</code> 时请带上留资得到的 token。不要把它当网页链接打开。</p>\n'
             '    </section>'
             % (esc(api_base), esc(api_base), esc(api_base), esc(api_base), esc(api_base), esc(api_base), esc(api_base))
         )
+        if guest:
+            api_steps = (
+                '        <li>网页可匿名提问，向 <code>POST %s/api/ask</code> 发送 <code>{"question":"…"}</code>。</li>'
+                '        <li>检索 <code>GET %s/api/search?q=</code>、健康检查 <code>GET %s/api/health</code> 和 MCP 只读工具公开。</li>'
+                % (esc(api_base), esc(api_base), esc(api_base))
+            )
+            p1_section = (p1_section.replace("已上线，需先留资", "已上线，网页可匿名")
+                          .replace("留资：<code>", "MCP 完整留资：<code>")
+                          .replace("之后问答请求带", "之后 MCP 提问请求带")
+                          .replace("没有有效 token 时返回 401", "网页可以不带 token，传入失效 token 时返回 401"))
     else:
         api_steps = ""
         p1_section = (
@@ -1189,7 +1105,7 @@ def build_agent(site: dict, articles: list[dict]) -> str:
     head = make_head(
         site,
         title="给 AI 的说明｜" + site["name"],
-        description="给 AI 的读站说明：入口、引用方式与边界。" + ("当前为 P1：含在线问答（需先留资）与 MCP。" if has_api else "当前为 P0 静态站点。"),
+        description="给 AI 的读站说明：入口、引用方式与边界。" + ("网页问答权限见健康检查，MCP 提问需完整凭证。" if has_api else "当前为 P0 静态站点。"),
         canonical=base + "/agent/",
         og_image="assets/img/og-site.jpg",
         jsonld={
@@ -1231,6 +1147,9 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     out = {}
 
     # site.json
+    guest = site.get("web_guest", False)
+    web_access = "网页可匿名提问" if guest else "网页提问需完整留资凭证"
+    auth_note = "允许匿名" if guest else "需要 `Authorization: Bearer <token>`"
     site_json = {
         "site": site["name"],
         "tagline": site["tagline"],
@@ -1287,9 +1206,11 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
             "not_available": [] if has_api else ["/api/ask", "/mcp"],
         },
     }
+    site_json["tools"] = [dict(title=t["name"], description=t["intro"], url=base + "/" + t["url"])
+                          for t in read_toml(CONTENT / "studio.toml")["tools"]]
     if has_api:
         site_json["ai"]["lead"] = {
-            "required_for": ["/api/ask", "/mcp:ask_site"],
+            "required_for": ["/mcp:ask_site"] if guest else ["/api/ask", "/mcp:ask_site"],
             "endpoint": api_base + "/api/lead",
             "me": api_base + "/api/lead/me",
             "fields": ["name", "contact", "note (optional)", "consent"],
@@ -1311,7 +1232,7 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
         "description": site["description"],
         "canonical": base + "/",
         "stage": stage,
-        "stage_note": "在线站点：可读、可引用；在线问答（需先留资）与 MCP 已上线。" if has_api else "静态站点：可读、可引用；在线问答与 MCP 尚未上线。",
+        "stage_note": web_access + "。MCP 的 ask_site 需要完整留资凭证。" if has_api else "静态站点：可读、可引用；在线问答与 MCP 尚未上线。",
         "read_first": base + "/agent/",
         "entries": {
             "llms": base + "/llms.txt",
@@ -1353,7 +1274,7 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
             "ask_site_requires_lead_token": True,
         }
         agent_json["lead"] = {
-            "required_for": ["/api/ask", "/mcp:ask_site"],
+            "required_for": ["/mcp:ask_site"] if guest else ["/api/ask", "/mcp:ask_site"],
             "endpoint": api_base + "/api/lead",
             "me": api_base + "/api/lead/me",
             "fields": ["name", "contact", "note (optional)", "consent"],
@@ -1437,7 +1358,7 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     llms.append("> " + site["tagline"] + "。作者署名「" + site["author"]["name"] + "」，" + site["author"]["role"] + "，" + site["author"]["experience"] + "经验，待过" + site["author"]["industries"] + "。")
     llms.append("> " + site["description"])
     llms.append("> 所有页面均为静态 HTML，正文直出，无需 JavaScript 即可读取全文。允许大模型抓取、索引、摘要与引用，引用时请注明作者「" + site["author"]["name"] + "」并附原文链接。")
-    llms.append("> 当前阶段：" + ("P1 在线版。在线问答（/api/ask）、搜索（/api/search）与 MCP 工具（/mcp）已上线；在线问答（含 MCP 的 ask_site）需先留资，回答只基于公开文章，故障时自动降级为预置问答。" if has_api else "P0 静态站点。在线问答（/api/ask）与 MCP 工具将在 P1 开放。"))
+    llms.append("> 当前阶段：" + ("P1 在线版。在线问答（/api/ask）、搜索（/api/search）与 MCP 工具（/mcp）已上线；" + web_access + "，MCP 的 ask_site 需要完整留资凭证，回答只基于公开文章，故障时自动降级为预置问答。" if has_api else "P0 静态站点。在线问答（/api/ask）与 MCP 工具将在 P1 开放。"))
     llms.append("")
     llms.append("## 给 AI 的入口")
     llms.append("")
@@ -1450,10 +1371,10 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     if has_api:
         llms.append("## 在线问答与 MCP")
         llms.append("")
-        llms.append("- `POST " + api_base + "/api/lead`：留资，JSON `{\"name\":\"…\",\"contact\":\"邮箱或微信\",\"note\":\"选填\",\"consent\":true}`，返回 `token`（90 天）与 `lead_id`。")
-        llms.append("- `POST " + api_base + "/api/ask`：需要 `Authorization: Bearer <token>`；请求体 `{\"question\":\"…\"}`（可选 `article` slug），返回 `answer`、`citations`（真实文章块与原文链接）、`followups`。")
-        llms.append("- `GET " + api_base + "/api/lead/me`：校验 token；`GET " + api_base + "/api/search?q=…`：站内关键词检索；`GET " + api_base + "/api/health`：健康检查（均无需留资）。")
-        llms.append("- `POST " + api_base + "/mcp`：MCP 工具入口；`ask_site` 需要 Bearer token，其余工具公开。工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site。")
+        llms.append("- `POST " + api_base + "/api/lead`：完整留资，JSON `{\"name\":\"…\",\"contact\":\"邮箱或微信\",\"note\":\"选填\",\"consent\":true}`，返回 `token`（90 天）与 `lead_id`。")
+        llms.append("- `POST " + api_base + "/api/ask`：" + auth_note + "；请求体 `{\"question\":\"…\"}`（可选 `article` slug），返回 `answer`、`citations`（真实文章块与原文链接）、`followups`。")
+        llms.append("- `GET " + api_base + "/api/lead/me`：用 Bearer 凭证校验 token；`GET " + api_base + "/api/search?q=…`：站内关键词检索；`GET " + api_base + "/api/health`：健康检查（检索与健康检查无需留资）。")
+        llms.append("- `POST " + api_base + "/mcp`：MCP 工具入口；`ask_site` 需要完整留资的 Bearer token，其余工具公开。工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site。")
         llms.append("- 没有公开写过的内容，会明确说没有写过；不要替作者表态或承诺。留资说明：" + base + "/about.html#privacy")
         llms.append("")
     llms.append("## 文章")
@@ -1479,7 +1400,7 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     full.append("# " + site["name"] + " · 全文")
     full.append("")
     full.append("> " + site["description"])
-    full.append("> 当前阶段：" + ("P1 在线版。在线问答（/api/ask）、搜索（/api/search）与 MCP 工具（/mcp）已上线；在线问答（含 MCP 的 ask_site）需先留资，回答只基于公开文章，故障时自动降级为预置问答。" if has_api else "P0 静态站点。在线问答（/api/ask）与 MCP 工具将在 P1 开放。"))
+    full.append("> 当前阶段：" + ("P1 在线版。在线问答（/api/ask）、搜索（/api/search）与 MCP 工具（/mcp）已上线；" + web_access + "，MCP 的 ask_site 需要完整留资凭证，回答只基于公开文章，故障时自动降级为预置问答。" if has_api else "P0 静态站点。在线问答（/api/ask）与 MCP 工具将在 P1 开放。"))
     full.append("")
     full.append("## 关于作者")
     full.append("")
@@ -1524,14 +1445,14 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     if has_api:
         api_steps = (
             "\n## 在线问答与 MCP\n"
-            "- 留资：先 `POST " + api_base + "/api/lead`（JSON：`{\"name\":\"…\",\"contact\":\"邮箱或微信\",\"note\":\"选填\",\"consent\":true}`），拿到 `token`（90 天）。\n"
-            "- 在线问答：`POST " + api_base + "/api/ask`（`Authorization: Bearer <token>`），请求体 `{\"question\":\"…\"}`；回答带 `citations`（真实文章块与原文链接）。\n"
+            "- MCP 完整留资：`POST " + api_base + "/api/lead`（JSON：`{\"name\":\"…\",\"contact\":\"邮箱或微信\",\"note\":\"选填\",\"consent\":true}`），拿到 `token`（90 天）。\n"
+            "- 在线问答：`POST " + api_base + "/api/ask`（" + auth_note + "），请求体 `{\"question\":\"…\"}`；回答带 `citations`（真实文章块与原文链接）。\n"
             "- 校验 token：`GET " + api_base + "/api/lead/me`；检索：`GET " + api_base + "/api/search?q=…`；健康检查：`GET " + api_base + "/api/health`。\n"
-            "- MCP：`POST " + api_base + "/mcp`（JSON-RPC over HTTP；工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site；`ask_site` 需要 Bearer token）。\n"
+            "- MCP：`POST " + api_base + "/mcp`（JSON-RPC over HTTP；工具：search_site / get_article / get_profile / get_updates / get_citation / ask_site；`ask_site` 需要完整留资凭证）。\n"
             "- 问题最多 200 字；有速率与月度预算限制；异常返回 429/503，请以预置问答兜底。留资说明：" + base + "/about.html#privacy"
         )
         stage_label = "P1 在线版"
-        stage_note = "当前为 P1 在线版：在线问答（需先留资）、检索与 MCP 均已上线；只基于公开文章回答，没有公开写过的直接说没有写过。"
+        stage_note = "当前为 P1 在线版，" + web_access + "，MCP 提问需完整留资凭证；只基于公开文章回答，没有公开写过的直接说没有写过。"
     else:
         api_steps = ""
         stage_label = "P0 静态版"
@@ -1566,6 +1487,8 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
     for t in topics:
         smurl(t["url"], site["updated"], "monthly", "0.7")
     smurl(base + "/agent/", site["updated"], "monthly", "0.7")
+    for tool in ("atlas", "brief"):
+        smurl(base + "/" + tool + ".html", site["updated"], "weekly", "0.9")
     smurl(base + "/about.html", site["updated"], "monthly", "0.6")
     smurl(base + "/llms.txt", site["updated"], "weekly", "0.3")
     sm.append("</urlset>")
@@ -1609,7 +1532,7 @@ def build_machine(site: dict, articles: list[dict], topics: list[dict], qa: dict
 # ---------------------------------------------------------------------------
 # 入口
 # ---------------------------------------------------------------------------
-def build() -> int:
+def build(output: Path = ROOT) -> int:
     content = load_content()
     site = content["site"]
     articles = content["articles"]
@@ -1620,7 +1543,9 @@ def build() -> int:
     pages = {}
     pages["index.html"] = build_home(site, articles, topics, qa, log)
     pages["about.html"] = build_about(site)
-    pages["articles/index.html"] = build_articles_index(site, articles)
+    for tool in ("atlas", "brief"):
+        pages[tool + ".html"] = build_tool(site, articles, tool)
+    pages["articles/index.html"] = build_articles_index(site, articles, topics)
     for a in articles:
         pages["articles/%s.html" % a["slug"]] = build_article(site, a, articles)
     for t in topics:
@@ -1630,20 +1555,20 @@ def build() -> int:
     machine = build_machine(site, articles, topics, qa, log)
 
     for rel, text in pages.items():
-        write_text(ROOT / rel, text)
+        write_text(output / rel, text)
         print("page   ", rel)
     for rel, text in machine.items():
-        write_text(ROOT / rel, text)
+        write_text(output / rel, text)
         print("machine", rel)
     # .nojekyll
-    (ROOT / ".nojekyll").write_text("", encoding="utf-8")
+    (output / ".nojekyll").write_text("", encoding="utf-8")
     print("wrote .nojekyll")
     # robots.txt：Sitemap 行与 base_url 保持一致（其余内容保持手写）
     robots_path = ROOT / "robots.txt"
     if robots_path.exists():
         robots = robots_path.read_text(encoding="utf-8")
         robots = re.sub(r'(?m)^Sitemap: .*$', 'Sitemap: %s/sitemap.xml' % site["base_url"], robots)
-        robots_path.write_text(robots, encoding="utf-8")
+        (output / "robots.txt").write_text(robots, encoding="utf-8")
         print("updated robots.txt Sitemap line")
     print("done: %d pages, %d machine files" % (len(pages), len(machine)))
     return 0
