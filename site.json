@@ -3,7 +3,7 @@
   "tagline": "芦苇是一个持续用 AI 把想法做成产品的人",
   "canonical": "https://370283761.github.io/fushou-site/",
   "description": "芦苇是一个持续用 AI 把想法做成产品的人。探索公开外脑、试用 Agent 任务单，或向夜航提问，从回答回到文章原文。",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "author": {
     "name": "俯首的芦苇",
     "role": "AI 探索者",
@@ -24,6 +24,7 @@
       "description": "当 AI 能直接交付，产品经理要站在什么位置。",
       "url": "https://370283761.github.io/fushou-site/topics/ai-pm.html",
       "articles": [
+        "programmer-startup-mindset",
         "pm-ai-builder"
       ]
     },
@@ -33,6 +34,7 @@
       "description": "从收藏到拆解：一套跑了半年的个人知识系统。",
       "url": "https://370283761.github.io/fushou-site/topics/brain.html",
       "articles": [
+        "programmer-startup-mindset",
         "854-notes-external-brain"
       ]
     },
@@ -48,6 +50,32 @@
     }
   ],
   "articles": [
+    {
+      "slug": "programmer-startup-mindset",
+      "title": "为什么程序员一想到创业，就想做个工具出来卖？",
+      "date": "2026-12-23",
+      "updated": "2026-12-23",
+      "description": "程序员创业为什么容易从做工具开始？从职业分工到对确定性的偏爱，用名单核对的八种生意和我自己的外脑，讨论技术作为商品和生产能力的区别。",
+      "tags": [
+        "创业",
+        "程序员思维",
+        "AI Coding",
+        "产品经理"
+      ],
+      "topics": [
+        "ai-pm",
+        "brain"
+      ],
+      "reading_minutes": 12,
+      "questions": [
+        "为什么程序员一想到创业，就想做个工具出来卖？",
+        "同一个名单核对需求，可以做成哪八种生意？",
+        "如果暂时不能开发软件，我还能怎样赚到第一笔钱？"
+      ],
+      "url": "https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.html",
+      "md": "https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.md",
+      "json": "https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.json"
+    },
     {
       "slug": "pm-ai-builder",
       "title": "AI 时代，产品经理不必全能，但不能只会动嘴",

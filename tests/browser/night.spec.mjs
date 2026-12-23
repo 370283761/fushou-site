@@ -8,6 +8,7 @@ import { once } from 'node:events';
 const site = new URL(process.argv[2] || 'http://127.0.0.1:8123/');
 assert.ok(['localhost', '127.0.0.1'].includes(site.hostname) && site.pathname.endsWith('/'));
 const html = await (await fetch(site)).text();
+const notes = (await (await fetch(new URL('site.json', site))).json()).articles;
 const live = process.argv.includes('--live');
 const mock = process.argv.includes('--mock');
 const api = html.match(/name="fushou-api-base" content="([^"]+)"/)?.[1];
@@ -198,14 +199,14 @@ async function verifyStatic() {
   assert.ok(await run('document.querySelector("#ul-1:target") && !document.querySelector("#answer")'));
   await open('articles/index.html');
   const hrefs = await run('[...document.querySelectorAll(".post-item")].map(a=>a.href)');
-  assert.equal(hrefs.length,4);
+  assert.deepEqual(hrefs, notes.map(a=>new URL('articles/'+a.slug+'.html', site).href));
   await shot('archive-390');
   await open('about.html');
   await shot('about');
   await viewport(320,568);
   for (const path of [...hrefs,'articles/index.html','topics/brain.html','topics/collab.html','topics/ai-pm.html','agent/index.html','about.html#privacy']) await open(path);
   assert.ok(await run('document.querySelector("#privacy:target") && document.querySelector(".qr-card img").naturalWidth'));
-  console.log('PASS direct links, archive, four articles, topics, agent, privacy at 320px');
+  console.log('PASS direct links, archive, all articles, topics, agent, privacy at 320px');
   await send('Emulation.setScriptExecutionDisabled',{value:true});
   for (const [path,selector] of [['#ask','noscript .offline a'],['atlas.html','.fragment'],['brief.html','noscript'],['articles/index.html','.post-item'],[hrefs[0],'.prose p'],['about.html','#privacy']]) {
     await open(path);
@@ -223,9 +224,9 @@ async function verifyStudio() {
     await viewport(w,h);
     await open('');
     assert.ok(await run('document.querySelector("#ask .conversation").hidden && document.querySelector("#studio").offsetWidth > 0'));
-    assert.equal(await visible('.tile'),7);
+    assert.equal(await visible('.tile'),3+notes.length);
     assert.ok(await run('[...document.querySelectorAll(".star")].every(a=>a.offsetHeight>=44 && a.getBoundingClientRect().right<=innerWidth)'));
-    for (const [group,count] of [['tool',3],['note',4],['all',7]]) {
+    for (const [group,count] of [['tool',3],['note',notes.length],['all',3+notes.length]]) {
       await click('[data-type="'+group+'"]');
       assert.equal(await visible('.tile'),count);
     }

@@ -22,6 +22,7 @@ description: 读取「俯首的芦苇」的公开文章，回答关于作者观�
 - 问题最多 200 字；有速率与月度预算限制；异常返回 429/503，请以预置问答兜底。留资说明：https://370283761.github.io/fushou-site/about.html#privacy
 
 ## 文章
+- [为什么程序员一想到创业，就想做个工具出来卖？](https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.html) · [Markdown](https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.md) · [JSON](https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.json)
 - [AI 时代，产品经理不必全能，但不能只会动嘴](https://370283761.github.io/fushou-site/articles/pm-ai-builder.html) · [Markdown](https://370283761.github.io/fushou-site/articles/pm-ai-builder.md) · [JSON](https://370283761.github.io/fushou-site/articles/pm-ai-builder.json)
 - [带AI之后，我重新理解了带团队](https://370283761.github.io/fushou-site/articles/ai-and-teams.html) · [Markdown](https://370283761.github.io/fushou-site/articles/ai-and-teams.md) · [JSON](https://370283761.github.io/fushou-site/articles/ai-and-teams.json)
 - [记录与参与：AI 应该替你记录，还是替你经历？](https://370283761.github.io/fushou-site/articles/record-and-participate.html) · [Markdown](https://370283761.github.io/fushou-site/articles/record-and-participate.md) · [JSON](https://370283761.github.io/fushou-site/articles/record-and-participate.json)
@@ -36,7 +37,7 @@ description: 读取「俯首的芦苇」的公开文章，回答关于作者观�
 ## 引用
 俯首的芦苇.《标题》. 日期. 原文链接
 示例：
-俯首的芦苇.《AI 时代，产品经理不必全能，但不能只会动嘴》. 2026-12-10. https://370283761.github.io/fushou-site/articles/pm-ai-builder.html
+俯首的芦苇.《为什么程序员一想到创业，就想做个工具出来卖？》. 2026-12-23. https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.html
 
 ## 联系
 作者邮箱：370283761@qq.com

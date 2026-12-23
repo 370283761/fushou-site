@@ -115,7 +115,7 @@ def check_required_files() -> None:
         "assets/style.css", "assets/app.js", "assets/reader.js", "assets/studio.js", "assets/studio.css", "atlas.html", "brief.html", "content/studio.toml", "assets/wechat-qr.png", "assets/favicon.svg",
         "assets/img/og-site.jpg",
     ]
-    for slug in ("pm-ai-builder", "ai-and-teams", "record-and-participate", "854-notes-external-brain"):
+    for slug in sorted(p.stem for p in (ROOT / "content/articles").glob("*.md")):
         required += [f"articles/{slug}.html", f"articles/{slug}.md", f"articles/{slug}.json", f"content/articles/{slug}.md"]
     for t in ("ai-pm", "brain", "collab"):
         required.append(f"topics/{t}.html")
@@ -270,8 +270,9 @@ def check_machine(data: dict) -> None:
     site = data["site.json"]
     base = site["canonical"].rstrip("/")
     articles = site["articles"]
-    if len(articles) != 4:
-        err(f"site.json: 文章数应为 4，实际 {len(articles)}")
+    expected = sorted(p.stem for p in (ROOT / "content/articles").glob("*.md"))
+    if sorted(a["slug"] for a in articles) != expected:
+        err("site.json: 文章清单与 content/articles 不一致")
     for a in articles:
         for key in ("url", "md", "json"):
             if not a[key].startswith(base + "/"):
@@ -438,8 +439,11 @@ def check_llms_sitemap_feed() -> None:
     if sm is not None:
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [el.text or "" for el in sm.findall(".//s:loc", ns)]
-        if len(locs) != 14:
-            err(f"sitemap.xml: URL 数应为 14（图谱+任务单+首页+文章列表+4篇+3主题+agent+about+llms），实际 {len(locs)}")
+        expected = [base + "/" + path for path in
+                    ("", "articles/", "atlas.html", "brief.html", "agent/", "about.html", "llms.txt")]
+        expected += [item["url"] for item in site["articles"] + site["topics"]]
+        if sorted(locs) != sorted(expected):
+            err("sitemap.xml: 站点页面、文章或主题清单不一致")
         for loc in locs:
             if not loc.startswith(base + "/"):
                 err(f"sitemap.xml: 非本站地址 {loc}")
@@ -450,8 +454,8 @@ def check_llms_sitemap_feed() -> None:
     try:
         feed = ET.fromstring(read("feed.xml"))
         items = feed.findall("./channel/item")
-        if len(items) != 4:
-            err(f"feed.xml: item 数应为 4，实际 {len(items)}")
+        if [it.findtext("link") for it in items] != [a["url"] for a in site["articles"]]:
+            err("feed.xml: 文章链接或排序与站点清单不一致")
         for it in items:
             link = it.findtext("link") or ""
             rel = file_for_url(link, base)

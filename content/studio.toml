@@ -1,5 +1,6 @@
 # 图谱按公开文章分组，段落和数量由构建器计算。
 [labels]
+programmer-startup-mindset = "创业思维"
 pm-ai-builder = "产品判断"
 ai-and-teams = "团队协作"
 record-and-participate = "记录与参与"

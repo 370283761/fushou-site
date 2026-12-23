@@ -22,6 +22,13 @@
   },
   "articles": [
     {
+      "slug": "programmer-startup-mindset",
+      "title": "为什么程序员一想到创业，就想做个工具出来卖？",
+      "html": "https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.html",
+      "md": "https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.md",
+      "json": "https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.json"
+    },
+    {
       "slug": "pm-ai-builder",
       "title": "AI 时代，产品经理不必全能，但不能只会动嘴",
       "html": "https://370283761.github.io/fushou-site/articles/pm-ai-builder.html",
@@ -59,7 +66,7 @@
   "citation": "俯首的芦苇.《文章标题》. 日期. 原文链接",
   "citation_url": "https://370283761.github.io/fushou-site/agent/#citation",
   "not_available": [],
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "api": {
     "ask": "https://fushou-site-api.pages.dev/api/ask",
     "search": "https://fushou-site-api.pages.dev/api/search",

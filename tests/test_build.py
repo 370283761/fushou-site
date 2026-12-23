@@ -20,10 +20,11 @@ class BuildContentTests(unittest.TestCase):
         cls.qa = B.resolve_qa(cls.content)
         cls.fixture = json.loads((ROOT / "tests" / "fixtures" / "legacy-articles.json").read_text(encoding="utf-8"))
 
-    def test_four_articles_and_order(self):
+    def test_articles_and_order(self):
         self.assertEqual(
             [a["slug"] for a in self.articles],
-            ["pm-ai-builder", "ai-and-teams", "record-and-participate", "854-notes-external-brain"],
+            ["programmer-startup-mindset", "pm-ai-builder", "ai-and-teams",
+             "record-and-participate", "854-notes-external-brain"],
         )
         self.assertEqual(len(self.content["topics"]), 3)
         self.assertEqual(len(self.qa["items"]), 4)
@@ -48,9 +49,16 @@ class BuildContentTests(unittest.TestCase):
         self.assertIn(self.site["tagline"] + "。", B.build_about(self.site))
         self.assertEqual(home.count('data-work="tool"'), 3)
         self.assertEqual(home.count('data-work="note"'), len(self.articles))
-        self.assertEqual(atlas.count('class="fragment"'), 139)
-        for group in B.atlas_groups(self.articles):
+        groups = B.atlas_groups(self.articles)
+        total = sum(g["count"] for g in groups)
+        self.assertEqual(atlas.count('class="fragment"'), total)
+        self.assertIn(f"{total} 个段落", home)
+        self.assertEqual(home.count('class="star"'), 4)
+        labels = B.read_toml(B.CONTENT / "studio.toml")["labels"]
+        for group in sorted(groups, key=lambda g: g["slug"] not in labels)[:4]:
             self.assertIn(f'html#{group["slug"]}"', home)
+        for group in groups:
+            self.assertIn(f'articles/{group["slug"]}.html"', home)
             for block in group["blocks"]:
                 link = f'href="articles/{group["slug"]}.html#{block["id"]}"'
                 self.assertEqual(atlas.count(link), 1)

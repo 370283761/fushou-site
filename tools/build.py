@@ -687,6 +687,7 @@ def atlas_groups(articles: list[dict]) -> list[dict]:
 def studio_home(site: dict, articles: list[dict]) -> str:
     # Four featured constellations. Other articles stay searchable in the full atlas.
     groups = atlas_groups(articles)
+    total = sum(g["count"] for g in groups)
     labels = read_toml(CONTENT / "studio.toml")["labels"]
     groups.sort(key=lambda g: g["slug"] not in labels)
     groups = groups[:4]
@@ -708,7 +709,7 @@ def studio_home(site: dict, articles: list[dict]) -> str:
                      f'<h3>{esc(a["title"])}<span aria-hidden="true">↗</span></h3></a>')
     return render_template("partials/studio.html", {
         "SLOGAN": esc(site["tagline"]),
-        "NODES": sum(g["count"] for g in groups),
+        "NODES": total,
         "SEGMENTS": json.dumps([[[b["id"], b["text"][:46]] for b in g["blocks"]]
                                 for g in groups], ensure_ascii=False).replace("<", "\\u003c"),
         "STARS": "\n".join(stars), "CARDS": "\n".join(cards),

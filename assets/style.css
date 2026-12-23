@@ -403,3 +403,41 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; }
 .invitation .consent { flex-wrap:wrap; }
 .invitation a { display:inline-flex; align-items:center; min-height:44px; }
 @media (max-width:480px) { .fields { grid-template-columns:1fr; gap:6px; } }
+
+/* Responsive comparison tables and branching-point diagrams in the startup essay. */
+.prose .venture-table, .prose .venture-flow {
+  font: 16px/1.75 var(--body);
+  color: var(--ink-soft);
+  margin-block: 1.7em 2.2em;
+}
+.venture-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.venture-table th, .venture-table td {
+  padding: .75em .8em;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.venture-table thead th { background: #20282a; color: var(--accent-soft); }
+.venture-table tbody th { color: var(--ink); }
+.venture-table tbody tr:nth-child(even) { background: #ffffff04; }
+.venture-table.cols-4 tbody th { width: 15%; }
+.venture-table.cols-3 tbody th { width: 25%; }
+.prose .venture-flow { max-width: 29rem; }
+.prose .venture-flow ol:not(.post-list) { padding: 0; list-style: none; }
+.venture-flow li { padding: .6em 1em; position: relative; background: #172123; border: 1px solid var(--line); border-radius: 5px; }
+.venture-flow li span { font: 13px var(--mono); color: #a0c8c3; margin-right: .85em; }
+.venture-flow li + li { margin-top: 26px; }
+.venture-flow li + li::before { content: "↓"; position: absolute; left: 50%; top: -28px; transform: translateX(-50%); color: var(--accent); }
+.venture-flow li:last-child { background: #2a231e; color: var(--accent-soft); }
+.prose .venture-flow figcaption { margin-top: 1em; color: var(--accent); }
+@media (max-width: 620px) {
+  .prose .venture-table, .prose .venture-flow { font-size: 15px; }
+  .venture-table th, .venture-table td { padding: .7em .45em; }
+  .venture-table:not(.cols-2) :is(table,tbody,tr,tbody th) { display:block; width:100%; }
+  .venture-table:not(.cols-2) thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .venture-table:not(.cols-2) tbody th { background:#20282a; color:var(--accent-soft); }
+  .venture-table:not(.cols-2) td { display:grid; grid-template-columns: 36% minmax(0,1fr); gap:.65em; }
+  .venture-table:not(.cols-2) td::before { content:attr(data-label); color:var(--muted); }
+  .venture-table:not(.cols-2) tr + tr { margin-top:1.1em; }
+}

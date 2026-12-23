@@ -23,6 +23,7 @@
 
 ## 文章
 
+- [为什么程序员一想到创业，就想做个工具出来卖？](https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.html)：「我会写代码，可以做什么生意？」很容易变成「我能写个什么软件卖给别人？」第二个问题一问出口，客户还没找到，我们已经替自己选定了商业模式。（2026-12-23） · [Markdown](https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.md) · [JSON](https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.json)
 - [AI 时代，产品经理不必全能，但不能只会动嘴](https://370283761.github.io/fushou-site/articles/pm-ai-builder.html)：产品经理正在被要求用 AI 直接做开发交付。这既可能是把产品判断推进到真实结果的转型路径，也可能只是岗位边界继续扩张。文章不讨论人人是否都要成为全栈，而是追问：AI 时代，产品经理究竟应该站在什么位置？（2026-12-10） · [Markdown](https://370283761.github.io/fushou-site/articles/pm-ai-builder.md) · [JSON](https://370283761.github.io/fushou-site/articles/pm-ai-builder.json)
 - [带AI之后，我重新理解了带团队](https://370283761.github.io/fushou-site/articles/ai-and-teams.html)：一次评审会让作者意识到：每个人都在认真做自己的部分，每份方案单独看也都成立，可放在一起就是跑不起来。后来同时指挥几个 AI，同样的失效重演了——执行的人越多，目标模糊制造的返工就越多。文章给出三条具体做法，也指出带 AI 与带团队最关键的差别。（2026-11-18） · [Markdown](https://370283761.github.io/fushou-site/articles/ai-and-teams.md) · [JSON](https://370283761.github.io/fushou-site/articles/ai-and-teams.json)
 - [记录与参与：AI 应该替你记录，还是替你经历？](https://370283761.github.io/fushou-site/articles/record-and-participate.html)：同样是“完成任务”，为什么有些事希望机器代劳，有些事却想亲自经历？文章提出两种逻辑：效率逻辑要的是结果更省更快，参与逻辑要的是经历过程、让理解更深。作者用录音设备替代会议手写笔记后，发现真正的变化不是效率，而是注意力从“记录”挪到了“理解”。（2026-11-16） · [Markdown](https://370283761.github.io/fushou-site/articles/record-and-participate.md) · [JSON](https://370283761.github.io/fushou-site/articles/record-and-participate.json)
