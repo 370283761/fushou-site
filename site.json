@@ -3,7 +3,7 @@
   "tagline": "芦苇是一个持续用 AI 把想法做成产品的人",
   "canonical": "https://370283761.github.io/fushou-site/",
   "description": "芦苇是一个持续用 AI 把想法做成产品的人。探索公开外脑、试用 Agent 任务单，或向夜航提问，从回答回到文章原文。",
-  "updated": "2026-12-23",
+  "updated": "2026-12-28",
   "author": {
     "name": "俯首的芦苇",
     "role": "AI 探索者",
@@ -24,6 +24,7 @@
       "description": "当 AI 能直接交付，产品经理要站在什么位置。",
       "url": "https://370283761.github.io/fushou-site/topics/ai-pm.html",
       "articles": [
+        "ai-efficiency-then-what",
         "programmer-startup-mindset",
         "pm-ai-builder"
       ]
@@ -50,6 +51,31 @@
     }
   ],
   "articles": [
+    {
+      "slug": "ai-efficiency-then-what",
+      "title": "AI 让所有人都提效了，然后呢？",
+      "date": "2026-12-28",
+      "updated": "2026-12-28",
+      "description": "做一个产品功能，到底应该给客户带来业务效果，还是提升客户的工作效率？",
+      "tags": [
+        "AI",
+        "业务增长",
+        "产品迭代",
+        "创新"
+      ],
+      "topics": [
+        "ai-pm"
+      ],
+      "reading_minutes": 6,
+      "questions": [
+        "这些效率都去哪儿了？",
+        "但上线了 30 个版本，等于完成了 30 次有效的试错吗？",
+        "如果有一天，做很多事情的成本可以忽略不计，我们究竟还想做些什么？"
+      ],
+      "url": "https://370283761.github.io/fushou-site/articles/ai-efficiency-then-what.html",
+      "md": "https://370283761.github.io/fushou-site/articles/ai-efficiency-then-what.md",
+      "json": "https://370283761.github.io/fushou-site/articles/ai-efficiency-then-what.json"
+    },
     {
       "slug": "programmer-startup-mindset",
       "title": "为什么程序员一想到创业，就想做个工具出来卖？",

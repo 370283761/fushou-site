@@ -23,11 +23,33 @@ class BuildContentTests(unittest.TestCase):
     def test_articles_and_order(self):
         self.assertEqual(
             [a["slug"] for a in self.articles],
-            ["programmer-startup-mindset", "pm-ai-builder", "ai-and-teams",
+            ["ai-efficiency-then-what", "programmer-startup-mindset", "pm-ai-builder", "ai-and-teams",
              "record-and-participate", "854-notes-external-brain"],
         )
         self.assertEqual(len(self.content["topics"]), 3)
         self.assertEqual(len(self.qa["items"]), 4)
+
+    def test_plain_markdown_table_preserves_structure_and_escapes_cells(self):
+        blocks, html = B.parse_body(
+            "甲 | 乙是段落。\n\n"
+            "| 甲 | 乙 |\n下一行没有对齐标记。\n\n"
+            "| | <前&后> | 之后 |\n"
+            "|---|---:|---:|\n"
+            "| 服务成本 | 8000 元 | 3000 元 |\n\n"
+            "结束。"
+        )
+        self.assertEqual([b["id"] for b in blocks], ["p-1", "p-2", "fig-1", "p-3"])
+        self.assertIn("甲 | 乙是段落。", html)
+        self.assertIn("| 甲 | 乙 | 下一行没有对齐标记。", html)
+        self.assertIn('<thead>\n<tr><td></td><th scope="col" class="align-right">'
+                      '&lt;前&amp;后&gt;</th><th scope="col" class="align-right">之后</th></tr>', html)
+        self.assertIn('<tbody>\n<tr><th scope="row">服务成本</th><td class="align-right">'
+                      '8000 元</td><td class="align-right">3000 元</td></tr>', html)
+        self.assertEqual(blocks[2]["text"], "<前&后> 之后 服务成本 8000 元 3000 元")
+
+    def test_markdown_table_rejects_mismatched_row_width(self):
+        with self.assertRaisesRegex(B.BuildError, "表格数据与表头的列数不一致"):
+            B.parse_body("| 甲 | 乙 |\n|---|---:|\n| 数据 |")
 
     def test_access_policy_and_machine_files(self):
         for guest in (True, False):

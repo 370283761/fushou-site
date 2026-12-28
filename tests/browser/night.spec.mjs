@@ -153,7 +153,10 @@ async function verifyStatic() {
   assert.doesNotMatch(await run('JSON.stringify([history.state,location.href,localStorage,sessionStorage])'), /草稿|返工|笔记/);
   await run(el('#ask-input')+'.value=""');
   await ask('最近写了什么？',3);
-  assert.deepEqual(await run(`[...document.querySelectorAll('[data-round="2"] .exhibit-card')].map(a=>a.getAttribute("href"))`),['articles/pm-ai-builder.html','articles/ai-and-teams.html']);
+  assert.deepEqual(
+    await run(`[...document.querySelectorAll('[data-round="2"] .exhibit-card')].map(a=>a.getAttribute("href"))`),
+    notes.slice(0,2).map(a=>'articles/'+a.slug+'.html'),
+  );
   assert.ok(await run('!document.querySelector("#invite").hidden'));
   await click('#invite-form button[type=submit]');
   assert.ok(await run('!document.querySelector("#invite-error").hidden'));

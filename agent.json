@@ -22,6 +22,13 @@
   },
   "articles": [
     {
+      "slug": "ai-efficiency-then-what",
+      "title": "AI 让所有人都提效了，然后呢？",
+      "html": "https://370283761.github.io/fushou-site/articles/ai-efficiency-then-what.html",
+      "md": "https://370283761.github.io/fushou-site/articles/ai-efficiency-then-what.md",
+      "json": "https://370283761.github.io/fushou-site/articles/ai-efficiency-then-what.json"
+    },
+    {
       "slug": "programmer-startup-mindset",
       "title": "为什么程序员一想到创业，就想做个工具出来卖？",
       "html": "https://370283761.github.io/fushou-site/articles/programmer-startup-mindset.html",
@@ -66,7 +73,7 @@
   "citation": "俯首的芦苇.《文章标题》. 日期. 原文链接",
   "citation_url": "https://370283761.github.io/fushou-site/agent/#citation",
   "not_available": [],
-  "updated": "2026-12-23",
+  "updated": "2026-12-28",
   "api": {
     "ask": "https://fushou-site-api.pages.dev/api/ask",
     "search": "https://fushou-site-api.pages.dev/api/search",

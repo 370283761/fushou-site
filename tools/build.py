@@ -128,6 +128,34 @@ def is_block_start(line: str) -> bool:
     )
 
 
+def table_cells(line: str) -> list[str]:
+    line = line.strip()
+    if not (line.startswith("|") and line.endswith("|")):
+        return []
+    return [cell.strip() for cell in line[1:-1].split("|")]
+
+
+def render_table(rows: list[list[str]], alignments: list[str], bid: str) -> str:
+    has_row_headers = not rows[0][0]
+    rendered = []
+    for index, row in enumerate(rows):
+        cells = []
+        for column, (cell, alignment) in enumerate(zip(row, alignments)):
+            if column == 0 and has_row_headers:
+                tag, scope = ("th", ' scope="row"') if index else ("td", "")
+            else:
+                tag, scope = ("td", "") if index else ("th", ' scope="col"')
+            css_class = f' class="align-{alignment}"' if alignment else ""
+            cells.append(f"<{tag}{scope}{css_class}>{esc(cell)}</{tag}>")
+        rendered.append("<tr>" + "".join(cells) + "</tr>")
+    return (
+        f'<figure class="venture-table markdown-table" id="{bid}">\n'
+        f'<table><thead>\n{rendered[0]}\n</thead><tbody>\n'
+        + "\n".join(rendered[1:])
+        + "\n</tbody></table>\n</figure>"
+    )
+
+
 def parse_body(body_md: str) -> tuple[list[dict], str]:
     """Return (blocks, html). Blocks carry stable ids p-N / s-N / ul-N / fig-N / bq-N."""
     lines = body_md.splitlines()
@@ -221,6 +249,32 @@ def parse_body(body_md: str) -> tuple[list[dict], str]:
             )
             add_block(bid, "figure", htm, alt)
             i += 1
+            continue
+
+        header = table_cells(s)
+        separators = table_cells(lines[i + 1]) if len(header) >= 2 and i + 1 < len(lines) else []
+        if separators and all(re.fullmatch(r":?-{3,}:?", cell) for cell in separators):
+            if len(header) != len(separators):
+                raise BuildError("表格表头与对齐标记的列数不一致")
+            alignments = []
+            for marker in separators:
+                if marker.endswith(":"):
+                    alignments.append("center" if marker.startswith(":") else "right")
+                else:
+                    alignments.append("")
+            rows = [header]
+            i += 2
+            while i < len(lines) and (row := table_cells(lines[i])):
+                if len(row) != len(header):
+                    raise BuildError("表格数据与表头的列数不一致")
+                rows.append(row)
+                i += 1
+            if len(rows) == 1:
+                raise BuildError("表格至少需要一行数据")
+            counters["fig"] += 1
+            bid = "fig-%d" % counters["fig"]
+            add_block(bid, "figure", render_table(rows, alignments, bid),
+                      " ".join(cell for row in rows for cell in row))
             continue
 
         # paragraph
